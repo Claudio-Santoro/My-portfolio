@@ -305,9 +305,9 @@ html:not(.dark) .hud { color: #6FE3E8; }
 @media (max-width: 760px) { .section-head { grid-template-columns: 1fr; } .section-note { text-align: left; } }
 
 /* Film-advance reveal: content slides in under a mask, once */
-.reveal { clip-path: inset(0 0 0 0); }
-.js .reveal { clip-path: inset(0 100% 0 0); transition: clip-path 1s var(--ease-out); }
-.js .reveal.in-view { clip-path: inset(0 0 0 0); }
+/* negative bottom inset: tight display line-height puts descenders (g, p) outside the box */
+.js .reveal { clip-path: inset(-0.1em 100% -0.3em 0); transition: clip-path 1s var(--ease-out); }
+.js .reveal.in-view { clip-path: none; }
 
 /* ══════════════ PROJECTS ══════════════ */
 .project {

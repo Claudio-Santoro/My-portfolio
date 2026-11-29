@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+  <!-- Theme: apply before paint to avoid flash. Default dark unless user chose light. -->
+  <script>
+    if (localStorage.theme !== 'light') document.documentElement.classList.add('dark');
+  </script>
+
+  <!-- SEO -->
+  <meta name="description" content="Leo Appartamenti — sito per tre appartamenti vacanza a Erice: Astro, Three.js, Cloudflare Workers, disponibilità da iCal e richieste via email. Case study di Claudio Santoro.">
+  <meta name="author" content="Claudio Santoro">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://claudio-santoro.github.io/My-portfolio/progetti/leo-appartamenti.html">
+  <link rel="alternate" hreflang="it" href="https://claudio-santoro.github.io/My-portfolio/progetti/leo-appartamenti.html">
+  <link rel="alternate" hreflang="en" href="https://claudio-santoro.github.io/My-portfolio/en/progetti/leo-appartamenti.html">
+  <link rel="alternate" hreflang="x-default" href="https://claudio-santoro.github.io/My-portfolio/progetti/leo-appartamenti.html">
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="Leo Appartamenti — case study Astro + Cloudflare">
+  <meta property="og:description" content="Sito statico bilingue per tre appartamenti a Erice: disponibilità in tempo reale da Booking e Google, modulo di richiesta via email, nebbia in Three.js e modalità giorno/notte.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://claudio-santoro.github.io/My-portfolio/progetti/leo-appartamenti.html">
+  <meta property="og:image" content="https://claudio-santoro.github.io/My-portfolio/assets/leo/home-giorno-desktop.webp">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <title>Leo Appartamenti — Case Study · Claudio Santoro</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: { tropical: '#121524', grey: '#63768D' },
+          fontFamily: {
+            display: ['Archivo', 'sans-serif'],
+            sans:    ['Archivo', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <link rel="stylesheet" href="../style.css">
+
+  <!-- Reveal-on-scroll (self-contained, no libraries) -->
+  <style>
+    [data-reveal]{opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .6s ease}
+    [data-reveal].in-view{opacity:1;transform:none}
+    @media (prefers-reduced-motion: reduce){
+      [data-reveal]{opacity:1 !important;transform:none !important;transition:none}
+    }
+
+    /* Architecture flow diagram — pure CSS, no image.
+       Mobile-first: vertical stack with down-arrows; horizontal row only when it fits. */
+    .flow{display:flex;flex-direction:column;align-items:stretch;gap:.75rem}
+    .flow-node{
+      background:#fff;border-radius:1rem;
+      padding:1rem 1.15rem;color:#121524;box-shadow:0 8px 24px rgba(0,0,0,.12);
+    }
+    .flow-node .kind{font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;color:#63768D}
+    .flow-node .title{font-weight:600;margin-top:.15rem}
+    .flow-node .desc{font-size:.8rem;color:#5a5a6a;margin-top:.4rem;line-height:1.45}
+    .flow-arrow{
+      display:flex;align-items:center;justify-content:center;
+      color:rgba(255,255,255,.55);font-size:1.4rem;line-height:1;
+      transform:rotate(90deg);   /* points down when stacked */
+    }
+    html:not(.dark) .flow-arrow{color:rgba(54,33,62,.5)}
+    @media (min-width:880px){
+      .flow{flex-direction:row}
+      .flow-node{flex:1 1 0;min-width:0}
+      .flow-arrow{transform:none}   /* points right in a row */
+    }
+
+    /* Feature / challenge list */
+    .feature-li{display:flex;gap:.75rem;align-items:flex-start}
+    .feature-li svg{flex-shrink:0;margin-top:.15rem}
+
+    /* Screenshot gallery — centered row that scroll-snaps only when it overflows (mobile) */
+    .gallery{
+      display:flex;gap:1rem;justify-content:safe center;overflow-x:auto;
+      scroll-snap-type:x mandatory;padding:.25rem .25rem 1rem;
+      -webkit-overflow-scrolling:touch;
+      scrollbar-width:thin;scrollbar-color:rgba(128,128,128,.5) transparent;
+    }
+    .gallery-item{
+      scroll-snap-align:center;flex:0 0 auto;
+      height:clamp(340px,58vh,540px);width:auto;
+      border-radius:1.6rem;background:#000;
+      box-shadow:0 20px 40px rgba(0,0,0,.35);
+      border:1px solid rgba(128,128,128,.25);
+    }
+    .gallery-item.wide{height:clamp(200px,42vh,420px);border-radius:1rem}
+  </style>
+</head>
+
+<body class="min-h-screen font-sans">
+
+  <!-- ════════════ NAV ════════════ -->
+  <nav class="nav-bar fixed top-0 inset-x-0 z-50 border-b border-white/10">
+    <div class="max-w-4xl mx-auto px-6 py-4 flex justify-between items-center">
+      <a href="../index.html" class="nav-link flex items-center gap-2 text-sm font-medium" aria-label="Torna al portfolio">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+      </a>
+      <div class="flex items-center gap-4">
+        <span class="font-display text-lg name-accent">Claudio Santoro</span>
+        <a href="../en/progetti/leo-appartamenti.html" class="nav-link text-sm font-medium" hreflang="en" lang="en" aria-label="English version">EN</a>
+        <button onclick="toggleTheme()" class="theme-toggle" aria-label="Cambia tema chiaro/scuro">
+          <svg class="sun w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+          </svg>
+          <svg class="moon w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ════════════ HERO ════════════ -->
+  <header class="max-w-4xl mx-auto px-6 pt-32 pb-16">
+    <p class="fade-up text-sm tracking-widest uppercase font-medium mb-4 text-white/70">
+      Case Study · Casa vacanze · Astro + Cloudflare Workers
+    </p>
+    <h1 class="fade-up delay-1 font-display leading-none mb-6 text-white"
+        style="font-size: clamp(2.2rem, 6vw, 4rem);">
+      <span class="name-accent">Leo Appartamenti</span>
+    </h1>
+    <p class="fade-up delay-2 text-base md:text-lg leading-relaxed mb-8 max-w-2xl text-white/90">
+      Sito per i tre appartamenti di una casa vacanze appena fuori dalle mura di Erice, con il patio che guarda
+      Trapani e il mare. Bilingue, veloce e pensato per spostare le prenotazioni da Booking al contatto diretto
+      con i proprietari.
+    </p>
+
+    <div class="fade-up delay-3 flex gap-2 flex-wrap mb-8">
+      <span class="text-xs px-3 py-1 rounded-full border border-tropical/25 text-tropical/80 dark:border-white/25 dark:text-white/85">Astro</span>
+      <span class="text-xs px-3 py-1 rounded-full border border-tropical/25 text-tropical/80 dark:border-white/25 dark:text-white/85">Three.js</span>
+      <span class="text-xs px-3 py-1 rounded-full border border-tropical/25 text-tropical/80 dark:border-white/25 dark:text-white/85">JavaScript</span>
+      <span class="text-xs px-3 py-1 rounded-full border border-tropical/25 text-tropical/80 dark:border-white/25 dark:text-white/85">TypeScript</span>
+      <span class="text-xs px-3 py-1 rounded-full border border-tropical/25 text-tropical/80 dark:border-white/25 dark:text-white/85">Cloudflare Workers</span>
+      <span class="text-xs px-3 py-1 rounded-full border border-tropical/25 text-tropical/80 dark:border-white/25 dark:text-white/85">iCal</span>
+      <span class="text-xs px-3 py-1 rounded-full border border-tropical/25 text-tropical/80 dark:border-white/25 dark:text-white/85">Resend</span>
+      <span class="text-xs px-3 py-1 rounded-full border border-tropical/25 text-tropical/80 dark:border-white/25 dark:text-white/85">node:test</span>
+      <span class="text-xs px-3 py-1 rounded-full border border-tropical/25 text-tropical/80 dark:border-white/25 dark:text-white/85">Schema.org</span>
+      <span class="text-xs px-3 py-1 rounded-full border border-tropical/25 text-tropical/80 dark:border-white/25 dark:text-white/85">i18n</span>
+    </div>
+
+    <div class="fade-up delay-3 flex gap-3 flex-wrap mb-12">
+      <a href="https://leoappartamenti.com" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 text-sm font-medium px-5 py-2.5 rounded-full hover:opacity-90 transition"
+         style="background-color:#FF8A4C;color:#121524;">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/></svg>
+        Visita il sito
+      </a>
+      <a href="https://github.com/Claudio-Santoro/Leo_Appartamenti" target="_blank" rel="noopener noreferrer" class="btn-ghost flex items-center gap-2 text-sm font-medium px-5 py-2.5 rounded-full">
+        <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/>
+        </svg>
+        Vedi su GitHub
+      </a>
+    </div>
+
+    <div class="fade-up delay-4 gallery">
+      <img src="../assets/leo/home-giorno-mobile.webp" alt="Leo Appartamenti — home di giorno" class="gallery-item" loading="lazy"/>
+      <img src="../assets/leo/home-notte-mobile.webp" alt="Leo Appartamenti — home di notte" class="gallery-item" loading="lazy"/>
+      <img src="../assets/leo/venere-mobile.webp" alt="Leo Appartamenti — scheda dell'appartamento Venere" class="gallery-item" loading="lazy"/>
+      <img src="../assets/leo/disponibilita-mobile.webp" alt="Leo Appartamenti — calendario della disponibilità" class="gallery-item" loading="lazy"/>
+    </div>
+    <p class="text-center text-xs mt-2 mb-8 text-white/50">Anteprima mobile: giorno, notte, appartamento e disponibilità</p>
+
+    <div class="fade-up delay-4 gallery">
+      <img src="../assets/leo/home-giorno-desktop.webp" alt="Leo Appartamenti — home di giorno" class="gallery-item wide" loading="lazy"/>
+      <img src="../assets/leo/home-notte-desktop.webp" alt="Leo Appartamenti — home di notte" class="gallery-item wide" loading="lazy"/>
+      <img src="../assets/leo/venere-desktop.webp" alt="Leo Appartamenti — scheda dell'appartamento Venere" class="gallery-item wide" loading="lazy"/>
+      <img src="../assets/leo/disponibilita-desktop.webp" alt="Leo Appartamenti — calendario della disponibilità" class="gallery-item wide" loading="lazy"/>
+    </div>
+    <p class="text-center text-xs mt-2 text-white/50">Anteprima desktop: giorno, notte, appartamento e disponibilità</p>
+  </header>
+
+  <section class="max-w-4xl mx-auto px-6 py-14" data-reveal>
+    <div class="divider mb-8">
+      <h2 class="font-display text-2xl md:text-3xl whitespace-nowrap text-white">La richiesta</h2>
+    </div>
+    <div class="max-w-2xl space-y-4 text-white/85 leading-relaxed">
+      <p>
+        I proprietari ricevevano quasi tutte le prenotazioni da Booking, pagando una commissione di circa il
+        <strong class="text-white font-semibold">15–18%</strong>, e rispondevano ogni giorno alle stesse domande:
+        parcheggio, orari, animali, come arrivare.
+      </p>
+      <p>
+        Serviva un sito che mettesse in primo piano i tre punti di forza citati nelle recensioni,
+        <strong class="text-white font-semibold">vista, posizione e accoglienza</strong>, mostrasse le date libere vere
+        e trasformasse una visita in una <strong class="text-white font-semibold">richiesta diretta</strong>.
+      </p>
+      <div class="grid sm:grid-cols-3 gap-4 pt-2">
+        <div class="bg-white/5 border border-white/10 rounded-2xl p-4">
+          <p class="text-xs uppercase tracking-widest text-white/50 mb-1">Obiettivo</p>
+          <p class="text-sm">Più prenotazioni dirette e meno domande ripetitive.</p>
+        </div>
+        <div class="bg-white/5 border border-white/10 rounded-2xl p-4">
+          <p class="text-xs uppercase tracking-widest text-white/50 mb-1">Pubblico</p>
+          <p class="text-sm">Ospiti italiani e stranieri, coppie, famiglie e gruppi fino a 15 persone.</p>
+        </div>
+        <div class="bg-white/5 border border-white/10 rounded-2xl p-4">
+          <p class="text-xs uppercase tracking-widest text-white/50 mb-1">Vincoli</p>
+          <p class="text-sm">Budget contenuto, sito aggiornato poche volte l'anno, niente database.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="max-w-4xl mx-auto px-6 py-14" data-reveal>
+    <div class="divider mb-8">
+      <h2 class="font-display text-2xl md:text-3xl whitespace-nowrap text-white">Architettura</h2>
+    </div>
+    <p class="max-w-2xl text-white/85 leading-relaxed mb-8">
+      Un sito <strong class="text-white font-semibold">statico</strong> generato con <strong class="text-white font-semibold">Astro</strong>,
+      in italiano e inglese. Su <strong class="text-white font-semibold">Cloudflare Workers</strong> le pagine sono servite come file
+      statici e solo le richieste a <code>/api/*</code> passano dal Worker: una legge i calendari, l'altra invia le richieste
+      per email. Niente server da gestire e niente database.
+    </p>
+
+    <p class="text-xs uppercase tracking-widest text-white/50 mb-3">Dalla prenotazione su Booking alla data occupata sul sito</p>
+    <div class="flow mb-4">
+      <div class="flow-node">
+        <div class="kind">Calendari</div>
+        <div class="title">Booking + Google</div>
+        <div class="desc">Ogni appartamento esporta un iCal da Booking; il gestore aggiunge le sue date su Google Calendar.</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <div class="kind">Worker</div>
+        <div class="title">/api/disponibilita</div>
+        <div class="desc">Legge e unisce gli iCal, scarta le prenotazioni annullate e tiene il risultato in cache per 15 minuti.</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <div class="kind">Sito</div>
+        <div class="title">Calendario Astro</div>
+        <div class="desc">Mostra le notti libere e occupate per uno o più appartamenti; scegliendo le date si compila il modulo.</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <div class="kind">Richiesta</div>
+        <div class="title">/api/richiesta</div>
+        <div class="desc">Il Worker controlla i campi e manda l'email con Resend; le richieste non vengono salvate.</div>
+      </div>
+    </div>
+    <p class="text-sm text-white/60 max-w-2xl">
+      Se un calendario non è raggiungibile il sito non si blocca: avvisa che la disponibilità non è aggiornata e invita comunque a inviare la richiesta.
+    </p>
+  </section>
+
+  <section class="max-w-4xl mx-auto px-6 py-14" data-reveal>
+    <div class="divider mb-8">
+      <h2 class="font-display text-2xl md:text-3xl whitespace-nowrap text-white">Tecnologie</h2>
+    </div>
+    <div class="space-y-4">
+      <div class="bg-white rounded-2xl p-6 shadow-md">
+        <h3 class="font-display text-xl text-tropical mb-2">Astro</h3>
+        <p class="text-sm mb-2" style="color:#5a5a6a;"><strong class="text-tropical">Perché:</strong> un sito di contenuti che cambia poche volte l'anno non ha bisogno di un framework lato client.</p>
+        <p class="text-sm mb-2" style="color:#5a5a6a;"><strong class="text-tropical">Come:</strong> pagine generate in fase di build da file JSON (appartamenti, servizi, contatti) e componenti <code>.astro</code>; sitemap automatica, font in self-hosting.</p>
+        <p class="text-sm" style="color:#5a5a6a;"><strong class="text-tropical">Risultato:</strong> HTML statico leggero e testi che il cliente modifica in un file, senza toccare il codice.</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-6 shadow-md">
+        <h3 class="font-display text-xl text-tropical mb-2">Three.js</h3>
+        <p class="text-sm mb-2" style="color:#5a5a6a;"><strong class="text-tropical">Perché:</strong> la foto di apertura doveva far sentire la nebbia che sale su Erice, non solo mostrarla.</p>
+        <p class="text-sm mb-2" style="color:#5a5a6a;"><strong class="text-tropical">Come:</strong> banchi di nebbia come sprite istanziati con una texture di rumore, animati in uno shader; il cursore apre un varco e di notte la nebbia prende la luce ambra dei lampioni. Il modulo si carica con <code>import()</code> dopo la pagina.</p>
+        <p class="text-sm" style="color:#5a5a6a;"><strong class="text-tropical">Risultato:</strong> un effetto che regge il telefono e non rallenta il primo caricamento.</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-6 shadow-md">
+        <h3 class="font-display text-xl text-tropical mb-2">Cloudflare Workers</h3>
+        <p class="text-sm mb-2" style="color:#5a5a6a;"><strong class="text-tropical">Perché:</strong> servivano due piccole API, ma non un server acceso tutto il giorno.</p>
+        <p class="text-sm mb-2" style="color:#5a5a6a;"><strong class="text-tropical">Come:</strong> file statici serviti da Cloudflare, un Worker solo per <code>/api/*</code>, URL dei calendari e chiavi come segreti del Worker.</p>
+        <p class="text-sm" style="color:#5a5a6a;"><strong class="text-tropical">Risultato:</strong> hosting gratuito, deploy a ogni push e nessuna chiave nel codice.</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-6 shadow-md">
+        <h3 class="font-display text-xl text-tropical mb-2">Test con node:test</h3>
+        <p class="text-sm mb-2" style="color:#5a5a6a;"><strong class="text-tropical">Perché:</strong> un parser iCal sbagliato mostra libera una notte già venduta.</p>
+        <p class="text-sm mb-2" style="color:#5a5a6a;"><strong class="text-tropical">Come:</strong> 16 test sul lettore iCal, sull'unione dei calendari e sulla validazione del modulo, senza librerie esterne.</p>
+        <p class="text-sm" style="color:#5a5a6a;"><strong class="text-tropical">Risultato:</strong> le regole delicate (partenza esclusa, eventi annullati, campi obbligatori) restano verificate a ogni modifica.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="max-w-4xl mx-auto px-6 py-14" data-reveal>
+    <div class="divider mb-8">
+      <h2 class="font-display text-2xl md:text-3xl whitespace-nowrap text-white">Funzionalità principali</h2>
+    </div>
+    <ul class="grid sm:grid-cols-2 gap-4 max-w-3xl">
+      <li class="feature-li bg-white/5 border border-white/10 rounded-2xl p-4 text-white/85 text-sm">
+        <svg class="w-5 h-5 text-white/70" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+        <span><strong class="text-white">Disponibilità in tempo reale</strong> — date occupate prese dai calendari di Booking e Google, per uno o più appartamenti insieme.</span>
+      </li>
+      <li class="feature-li bg-white/5 border border-white/10 rounded-2xl p-4 text-white/85 text-sm">
+        <svg class="w-5 h-5 text-white/70" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+        <span><strong class="text-white">Richiesta diretta</strong> — le date scelte sul calendario compilano il modulo; l'email arriva ai proprietari tramite Resend.</span>
+      </li>
+      <li class="feature-li bg-white/5 border border-white/10 rounded-2xl p-4 text-white/85 text-sm">
+        <svg class="w-5 h-5 text-white/70" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+        <span><strong class="text-white">Giorno e notte</strong> — la home cambia con l'ora locale prima di disegnarsi, senza lampo; il lampione in alto la cambia a mano.</span>
+      </li>
+      <li class="feature-li bg-white/5 border border-white/10 rounded-2xl p-4 text-white/85 text-sm">
+        <svg class="w-5 h-5 text-white/70" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+        <span><strong class="text-white">Bilingue</strong> — italiano e inglese con URL tradotti, hreflang e un selettore di lingua su ogni pagina.</span>
+      </li>
+      <li class="feature-li bg-white/5 border border-white/10 rounded-2xl p-4 text-white/85 text-sm">
+        <svg class="w-5 h-5 text-white/70" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+        <span><strong class="text-white">Guide per gli ospiti</strong> — cosa vedere a Erice, Erice a Natale, come arrivare, FAQ e condizioni: le risposte alle domande ripetute.</span>
+      </li>
+      <li class="feature-li bg-white/5 border border-white/10 rounded-2xl p-4 text-white/85 text-sm">
+        <svg class="w-5 h-5 text-white/70" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+        <span><strong class="text-white">SEO locale</strong> — dati strutturati LodgingBusiness e FAQPage, scheda Google Business collegata, sitemap e crediti delle foto di Erice da Wikimedia Commons.</span>
+      </li>
+    </ul>
+  </section>
+
+  <section class="max-w-4xl mx-auto px-6 py-14" data-reveal>
+    <div class="divider mb-8">
+      <h2 class="font-display text-2xl md:text-3xl whitespace-nowrap text-white">Sfide e lezioni</h2>
+    </div>
+    <div class="space-y-4 max-w-3xl">
+      <div class="bg-white/5 border border-white/10 rounded-2xl p-5">
+        <p class="text-white font-semibold mb-1">Calendari di fonti diverse</p>
+        <p class="text-sm text-white/80"><strong>Soluzione:</strong> un unico lettore iCal che unisce Booking e Google, scarta gli eventi annullati e tratta la partenza come notte libera, coperto da test. <strong>Lezione:</strong> con i dati di altri sistemi le regole vanno scritte e verificate, non intuite.</p>
+      </div>
+      <div class="bg-white/5 border border-white/10 rounded-2xl p-5">
+        <p class="text-white font-semibold mb-1">Un effetto 3D che non pesa</p>
+        <p class="text-sm text-white/80"><strong>Soluzione:</strong> nebbia calcolata nello shader, con JavaScript che aggiorna solo pochi valori, caricata dopo il resto della pagina. <strong>Lezione:</strong> uno sfondo animato si progetta sul telefono più lento, non sul computer più veloce.</p>
+      </div>
+      <div class="bg-white/5 border border-white/10 rounded-2xl p-5">
+        <p class="text-white font-semibold mb-1">Un sito che i proprietari aggiornano da soli</p>
+        <p class="text-sm text-white/80"><strong>Soluzione:</strong> dati e testi in file JSON e un README che spiega dove cambiare contatti, prezzi e foto. <strong>Lezione:</strong> quando a modificare è il cliente, la documentazione fa parte del prodotto.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════ FOOTER CTA ════════════ -->
+  <section class="max-w-4xl mx-auto px-6 py-16 text-center" data-reveal>
+    <p class="font-display text-2xl md:text-3xl text-white mb-6">Vuoi vedere il sito o il codice?</p>
+    <div class="flex gap-3 flex-wrap justify-center">
+      <a href="https://leoappartamenti.com" target="_blank" rel="noopener noreferrer" class="btn-ghost text-sm font-medium px-6 py-3 rounded-full">Visita il sito</a>
+      <a href="https://github.com/Claudio-Santoro/Leo_Appartamenti" target="_blank" rel="noopener noreferrer" class="btn-ghost text-sm font-medium px-6 py-3 rounded-full">Vedi su GitHub</a>
+      <a href="../index.html#contact" class="btn-ghost text-sm font-medium px-6 py-3 rounded-full">Contattami</a>
+    </div>
+  </section>
+
+  <footer class="text-center py-8 text-xs border-t border-white/10 text-white/60">
+    © 2026 Claudio Santoro — <a href="../index.html" class="underline hover:text-white">Torna al portfolio</a>
+  </footer>
+
+  <!-- Reveal-on-scroll (native IntersectionObserver, no libraries) -->
+  <script>
+    function toggleTheme() {
+      const dark = document.documentElement.classList.toggle('dark');
+      localStorage.theme = dark ? 'dark' : 'light';
+    }
+
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) {
+        e.target.classList.add('in-view');
+        io.unobserve(e.target);
+      }
+    }, { threshold: 0.12 });
+    document.querySelectorAll('[data-reveal]').forEach(el => io.observe(el));
+  </script>
+
+</body>
+</html>

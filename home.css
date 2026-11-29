@@ -262,7 +262,9 @@ html:not(.dark) .hud { color: #6FE3E8; }
 @keyframes flash { 0% { opacity: .35; } 100% { opacity: 0; } }
 
 @media (max-width: 760px) {
-  .hud { right: auto; left: calc(var(--gutter) + 1rem); justify-items: start; font-size: .66rem; }
+  .hud { right: calc(var(--gutter) + 5.5rem); left: calc(var(--gutter) + 1rem); justify-items: start; font-size: .66rem; }
+  .hud-coords, .hud-exif { display: none; }
+  .hud-place { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
   .shutter { width: 3.5rem; height: 3.5rem; right: calc(var(--gutter) + 1rem); bottom: auto; top: calc(clamp(4.5rem, 9vh, 6rem) + 1rem); }
 }
 
@@ -327,7 +329,7 @@ html:not(.dark) .hud { color: #6FE3E8; }
 }
 .project-visual img { position: absolute; height: auto; border-radius: 10px; box-shadow: 0 24px 48px -12px rgba(0, 0, 0, .55); transition: transform .7s var(--ease-out); }
 /* Hanging Around: three phone screens that fan out */
-.fan img { width: 26%; top: 10%; left: 37%; }
+.fan img { width: 24%; top: 21%; left: 38%; }
 .fan img:nth-child(1) { transform: translate3d(-62%, 6%, -40px) rotate(-7deg); }
 .fan img:nth-child(3) { transform: translate3d(62%, 6%, -40px) rotate(7deg); }
 .fan img:nth-child(2) { transform: translateZ(30px); }
@@ -339,7 +341,7 @@ html:not(.dark) .hud { color: #6FE3E8; }
 .duo .phone { width: 22%; right: 6%; bottom: 8%; transform: translateZ(50px); }
 .project-visual:hover .duo .desk { transform: translate3d(-3%, -3%, 0); }
 .project-visual:hover .duo .phone { transform: translate3d(4%, -6%, 80px) rotate(3deg); }
-.project-logo { position: absolute; left: 1.1rem; top: 1rem; width: 7.5rem; height: auto; box-shadow: none !important; border-radius: 0 !important; z-index: 2; }
+.project-logo { position: absolute; left: 0; top: 0; width: clamp(5rem, 22%, 7.5rem); height: auto; box-shadow: none !important; border-radius: 0 !important; z-index: 2; }
 
 .project-title {
   font-weight: 800; font-size: clamp(2.2rem, 4.5vw, 3.6rem); line-height: .95;
@@ -358,24 +360,37 @@ html:not(.dark) .hud { color: #6FE3E8; }
 }
 
 /* ══════════════ PHOTO BAND ══════════════ */
-.band { position: relative; margin: 0; height: clamp(22rem, 80vh, 52rem); overflow: hidden; color: #ECEAF1; }
+.band {
+  --h: clamp(26rem, 90vh, 58rem);
+  position: relative; margin: 0; height: var(--h); overflow: hidden; color: #ECEAF1;
+  /* text stacks at the bottom, just above the fade, over the darkest part of the photo */
+  display: flex; flex-direction: column; justify-content: flex-end; gap: 1.25rem;
+  padding: 0 var(--gutter) calc(var(--h) * .2);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 24%, #000 76%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 24%, #000 76%, transparent);
+}
 .band img { position: absolute; inset: -12% 0; width: 100%; height: 124%; object-fit: cover; }
 @supports (animation-timeline: view()) {
   .band img { animation: drift linear both; animation-timeline: view(); }
   @keyframes drift { from { transform: translateY(-8%) scale(1.06); } to { transform: translateY(8%) scale(1); } }
 }
-.band::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(10, 12, 22, .7), rgba(10, 12, 22, 0) 40%); }
+.band::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(10, 12, 22, .65) 20%, rgba(10, 12, 22, .25) 55%, rgba(10, 12, 22, 0) 70%); }
+@media (max-width: 760px) {
+  .band figcaption { flex-direction: column; gap: .25rem; }
+  .band-quote { font-size: 2rem; }
+}
 .band figcaption {
-  position: absolute; z-index: 1; left: var(--gutter); right: var(--gutter); bottom: 1.5rem;
+  position: relative; z-index: 1;
   display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
   font-size: .95rem;
 }
 .band figcaption .mono { color: #6FE3E8; }
-.band-quote { position: absolute; z-index: 1; left: var(--gutter); top: 50%; transform: translateY(-50%); max-width: 16ch; font-weight: 800; font-size: clamp(2.2rem, 6vw, 5rem); line-height: .95; font-variation-settings: 'wdth' 70; text-shadow: 0 2px 30px rgba(0, 0, 0, .35); }
+/* crop toward the water so the quote sits on the darkest area */
+.band:has(.band-quote) img { object-position: 50% 85%; }
+.band-quote { position: relative; z-index: 1; max-width: 16ch; font-weight: 800; font-size: clamp(2rem, 4.6vw, 4rem); line-height: .95; font-variation-settings: 'wdth' 70; text-shadow: 0 2px 30px rgba(0, 0, 0, .35); }
 
 /* ══════════════ PHOTOGRAPHY / FILM STRIP ══════════════ */
-.photo-intro { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(1.25rem, 3vw, 2.5rem); align-items: center; max-width: 46rem; margin-bottom: 3rem; }
-.photo-intro img { width: clamp(5.5rem, 12vw, 8rem); aspect-ratio: 4 / 5; object-fit: cover; border-radius: 4px; filter: grayscale(.2); }
+.photo-intro { max-width: 42rem; margin-bottom: 3rem; }
 .photo-intro p { color: var(--fg-2); font-size: 1.05rem; }
 .photo-intro strong { color: var(--fg); font-weight: 600; }
 
@@ -459,7 +474,12 @@ html:not(.dark) .hud { color: #6FE3E8; }
 .text-link:hover svg { transform: translateX(4px); }
 
 /* ══════════════ CONTACT ══════════════ */
-.contact { position: relative; overflow: hidden; color: #ECEAF1; isolation: isolate; }
+.contact {
+  position: relative; overflow: hidden; color: #ECEAF1; isolation: isolate;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 10rem, #000 calc(100% - 7rem), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 10rem, #000 calc(100% - 7rem), transparent);
+}
+.contact > .section { padding-top: calc(clamp(4.5rem, 9vw, 7rem) + 6rem); padding-bottom: calc(clamp(4.5rem, 9vw, 7rem) + 4rem); }
 .contact > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
 .contact::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(100deg, rgba(10, 12, 22, .92) 0%, rgba(10, 12, 22, .7) 50%, rgba(10, 12, 22, .35)); }
 .contact .section { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2.5rem, 6vw, 6rem); align-items: start; }

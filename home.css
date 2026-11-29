@@ -262,10 +262,12 @@ html:not(.dark) .hud { color: #6FE3E8; }
 @keyframes flash { 0% { opacity: .35; } 100% { opacity: 0; } }
 
 @media (max-width: 760px) {
-  .hud { right: calc(var(--gutter) + 5.5rem); left: calc(var(--gutter) + 1rem); justify-items: start; font-size: .66rem; }
-  .hud-coords, .hud-exif { display: none; }
-  .hud-place { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
-  .shutter { width: 3.5rem; height: 3.5rem; right: calc(var(--gutter) + 1rem); bottom: auto; top: calc(clamp(4.5rem, 9vh, 6rem) + 1rem); }
+  .hud { display: none; }
+  /* shutter bottom-centre like a phone camera; copy lifted to clear it */
+  .shutter { width: 3.75rem; height: 3.75rem; right: auto; left: 50%; translate: -50% 0; bottom: calc(clamp(1rem, 3vh, 2rem) + .75rem); }
+  .shutter-count { top: 50%; left: calc(100% + .75rem); translate: 0 -50%; }
+  .hero-copy { bottom: calc(clamp(1rem, 3vh, 2rem) + 6rem); }
+  .hero-cta { justify-content: center; }
 }
 
 /* ══════════════ BUTTONS ══════════════ */

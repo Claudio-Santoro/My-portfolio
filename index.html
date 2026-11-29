@@ -1,698 +1,390 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="it" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 
-  <!-- Theme: apply before paint to avoid flash. Default dark unless user chose light. -->
-  <script>
-    if (localStorage.theme !== 'light') document.documentElement.classList.add('dark');
-  </script>
+  <!-- Theme before paint: dark (negative) unless the visitor chose light (print) -->
+  <script>if (localStorage.theme === 'light') document.documentElement.classList.remove('dark');</script>
 
   <!-- SEO Base -->
-<meta name="description" content="Claudio Santoro — Full-Stack Developer da Trapani: TypeScript, Nest.js, React e PostgreSQL. Progetti, competenze e contatti.">
-<meta name="keywords" content="Claudio Santoro, Full Stack Developer, sviluppatore web Trapani, TypeScript, Nest.js, React, PostgreSQL, portfolio sviluppatore">
-<meta name="author" content="Claudio Santoro">
-<meta name="robots" content="index, follow">
-<link rel="canonical" href="https://claudio-santoro.github.io/My-portfolio/">
-<link rel="alternate" hreflang="it" href="https://claudio-santoro.github.io/My-portfolio/">
-<link rel="alternate" hreflang="en" href="https://claudio-santoro.github.io/My-portfolio/en/">
-<link rel="alternate" hreflang="x-default" href="https://claudio-santoro.github.io/My-portfolio/">
+  <meta name="description" content="Claudio Santoro — Full-Stack Developer e fotografo da Trapani: TypeScript, Nest.js, React e PostgreSQL. Progetti, foto, competenze e contatti.">
+  <meta name="keywords" content="Claudio Santoro, Full Stack Developer, sviluppatore web Trapani, TypeScript, Nest.js, React, PostgreSQL, portfolio sviluppatore, fotografia">
+  <meta name="author" content="Claudio Santoro">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#121524">
+  <link rel="canonical" href="https://claudio-santoro.github.io/My-portfolio/">
+  <link rel="alternate" hreflang="it" href="https://claudio-santoro.github.io/My-portfolio/">
+  <link rel="alternate" hreflang="en" href="https://claudio-santoro.github.io/My-portfolio/en/">
+  <link rel="alternate" hreflang="x-default" href="https://claudio-santoro.github.io/My-portfolio/">
 
-<!-- Open Graph (per i link condivisi su WhatsApp, LinkedIn ecc.) -->
-<meta property="og:title" content="Claudio Santoro — Full-Stack Developer">
-<meta property="og:description" content="Portfolio di Claudio Santoro, sviluppatore Full-Stack da Trapani.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://claudio-santoro.github.io/My-portfolio/">
-<meta property="og:image" content="https://claudio-santoro.github.io/My-portfolio/me.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
+  <!-- Open Graph -->
+  <meta property="og:title" content="Claudio Santoro — Full-Stack Developer">
+  <meta property="og:description" content="Portfolio di Claudio Santoro, sviluppatore Full-Stack e fotografo da Trapani.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://claudio-santoro.github.io/My-portfolio/">
+  <meta property="og:image" content="https://claudio-santoro.github.io/My-portfolio/assets/foto/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
 
-<!-- Twitter/X Card -->
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Claudio Santoro — Full-Stack Developer">
-<meta name="twitter:description" content="Portfolio di Claudio Santoro, sviluppatore Full-Stack da Trapani.">
-  <title>Claudio Santoro</title>
+  <!-- Twitter/X Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Claudio Santoro — Full-Stack Developer">
+  <meta name="twitter:description" content="Portfolio di Claudio Santoro, sviluppatore Full-Stack e fotografo da Trapani.">
+  <title>Claudio Santoro — Full-Stack Developer</title>
 
-  <!-- Google Fonts -->
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
-
-  <!-- 1. Tailwind CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- 2. Tailwind config — registers custom colors so we can use them as Tailwind classes -->
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            tropical: '#36213E',
-            grey:     '#63768D',
-          },
-          fontFamily: {
-            display: ['"Playfair Display"', 'serif'],
-            sans:    ['"DM Sans"', 'sans-serif'],
-          }
-        }
-      }
-    }
-  </script>
-
-  <!-- 3. Custom CSS — loaded after Tailwind config so it wins the cascade -->
-  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="assets/foto/belweder-autunno-1920.webp" imagesrcset="assets/foto/belweder-autunno-1280.webp 1280w, assets/foto/belweder-autunno-1920.webp 1920w, assets/foto/belweder-autunno-2560.webp 2560w" imagesizes="100vw" fetchpriority="high">
+  <link rel="stylesheet" href="home.css">
 </head>
 
-<body class="min-h-screen font-sans">
+<body>
+  <a class="skip" href="#projects">Salta ai progetti</a>
 
-  <!-- ════════════════════════════════════
-       NAVIGATION
-  ════════════════════════════════════ -->
-  <nav class="nav-bar fixed top-0 inset-x-0 z-50 border-b border-white/10">
-    <div class="max-w-5xl mx-auto px-6 py-4 flex justify-between items-center">
-
-      <!-- Logo -->
-      <span class="font-display text-xl">
-        <span class="name-accent">Claudio Santoro</span>
-      </span>
-
-      <!-- Right group -->
-      <div class="flex items-center gap-3 md:gap-6">
-
-        <!-- Desktop nav -->
-        <ul class="hidden md:flex gap-8 text-sm font-medium">
-          <li><a href="#about"    class="nav-link">Chi sono</a></li>
-          <li><a href="#projects" class="nav-link">Progetti</a></li>
-          <li><a href="#skills"   class="nav-link">Competenze</a></li>
-          <li><a href="#journey"  class="nav-link">Percorso</a></li>
-          <li><a href="#contact"  class="nav-link">Contatti</a></li>
-        </ul>
-
-        <!-- Language switch -->
-        <a href="en/index.html" class="nav-link text-sm font-medium" hreflang="en" lang="en" aria-label="English version">EN</a>
-
-        <!-- Theme toggle -->
-        <button onclick="toggleTheme()" class="theme-toggle" aria-label="Cambia tema chiaro/scuro">
-          <svg class="sun w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="4"/>
-            <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
-          </svg>
-          <svg class="moon w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-          </svg>
-        </button>
-
-        <!-- Hamburger (mobile) -->
-        <button id="hamburger" class="md:hidden flex flex-col justify-center gap-1.5 p-2 w-10 h-10" aria-label="Apri o chiudi il menu">
-          <span id="bar1" class="block w-6 h-0.5 bg-tropical dark:bg-white origin-center transition-all duration-300"></span>
-          <span id="bar2" class="block w-6 h-0.5 bg-tropical dark:bg-white transition-all duration-300"></span>
-          <span id="bar3" class="block w-6 h-0.5 bg-tropical dark:bg-white origin-center transition-all duration-300"></span>
-        </button>
-      </div>
-    </div>
-
-    <!-- Mobile dropdown -->
-    <div id="nav-menu" class="md:hidden px-6">
-      <ul class="flex flex-col gap-4 text-sm font-medium py-4 border-t border-white/10">
-        <li><a href="#about"    class="nav-link" onclick="closeMenu()">Chi sono</a></li>
-        <li><a href="#projects" class="nav-link" onclick="closeMenu()">Progetti</a></li>
-        <li><a href="#skills"   class="nav-link" onclick="closeMenu()">Competenze</a></li>
-        <li><a href="#journey"  class="nav-link" onclick="closeMenu()">Percorso</a></li>
-        <li><a href="#contact"  class="nav-link" onclick="closeMenu()">Contatti</a></li>
-        <li><a href="en/index.html" class="nav-link" hreflang="en" lang="en">English</a></li>
+  <!-- ════════ NAV ════════ -->
+  <nav class="nav" aria-label="Principale">
+    <a class="nav-brand" href="#about">Claudio Santoro</a>
+    <div class="nav-right">
+      <ul class="nav-links" id="nav-links">
+        <li><a href="#projects">Progetti</a></li>
+        <li><a href="#photos">Fotografia</a></li>
+        <li><a href="#skills">Competenze</a></li>
+        <li><a href="#journey">Percorso</a></li>
+        <li><a href="#contact">Contatti</a></li>
       </ul>
+      <a class="nav-tool" href="en/index.html" hreflang="en" lang="en" aria-label="English version">EN</a>
+      <button class="nav-tool theme-btn" aria-label="Cambia tema chiaro/scuro">
+        <svg class="sun" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="moon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <button class="nav-tool menu-btn" aria-label="Apri o chiudi il menu" aria-expanded="false" aria-controls="nav-links">Menu</button>
     </div>
   </nav>
 
-
-  <!-- ════════════════════════════════════
-       HERO / ABOUT
-  ════════════════════════════════════ -->
-  <header id="about" class="max-w-5xl mx-auto px-6 pt-36 pb-24">
-    <div class="flex flex-col-reverse md:flex-row items-center gap-10 md:gap-14">
-
-      <!-- Text -->
-      <div class="flex-1 text-center md:text-left">
-
-        <h1 class="fade-up delay-1 font-display leading-none mb-6 text-white"
-            style="font-size: clamp(2.4rem, 7vw, 4.8rem);">
-          Ciao,<br/>
-          sono <em class="not-italic name-accent">Claudio Santoro</em>.
-        </h1>
-
-        <p class="fade-up delay-2 text-base md:text-lg leading-relaxed mb-10 max-w-lg mx-auto md:mx-0 text-white/90">
-          Sono un <strong class="text-white font-semibold">Full-Stack Developer</strong> appassionato di
-          esperienze digitali pulite, veloci e pensate per chi le usa.
-          Dalle prime righe di HTML a prodotti reali in produzione, con Nest.js, React e PostgreSQL.
-          <strong class="text-white font-semibold">Hai un'idea? Costruiamola insieme.</strong>
-        </p>
-
-        <!-- CTA buttons -->
-        <div class="fade-up delay-3 flex gap-3 flex-wrap justify-center md:justify-start">
-          <a href="#projects" class="btn-ghost text-sm font-medium px-5 py-2.5 rounded-full">
-            Vedi i progetti
-          </a>
-          <a href="#contact" class="btn-ghost text-sm font-medium px-5 py-2.5 rounded-full">
-            Contattami
-          </a>
-        </div>
-      </div>
-
-      <!-- Photo card -->
-      <div class="fade-up delay-4 shrink-0">
-        <div class="relative rounded-3xl overflow-hidden shadow-2xl group"
-             style="width:210px; height:264px;">
-          <img src="me.jpg" alt="Claudio Santoro"
-               class="w-full h-full object-cover transition duration-500 group-hover:scale-105"
-               style="
-                 -webkit-mask-image: radial-gradient(ellipse 85% 90% at 50% 50%, black 55%, transparent 100%);
-                 mask-image: radial-gradient(ellipse 85% 90% at 50% 50%, black 55%, transparent 100%);
-               "/>
-          <span class="absolute top-4 right-4 w-3 h-3 rounded-full bg-white opacity-75"></span>
-        </div>
-      </div>
-
+  <!-- ════════ HERO / VIEWFINDER ════════ -->
+  <header class="hero" id="about">
+    <div class="hero-frames" aria-hidden="true">
+      <img class="frame is-on" alt="" fetchpriority="high"
+           src="assets/foto/belweder-autunno-1920.webp"
+           srcset="assets/foto/belweder-autunno-1280.webp 1280w, assets/foto/belweder-autunno-1920.webp 1920w, assets/foto/belweder-autunno-2560.webp 2560w" sizes="100vw"
+           data-place="Belweder, parco Łazienki, Varsavia" data-coords="52.2° N · 21.0° E" data-exif="Yashica FX-D Quartz · 50mm · pellicola">
+      <img class="frame" alt=""
+           data-srcset="assets/foto/saline-specchio-1280.webp 1280w, assets/foto/saline-specchio-1920.webp 1920w, assets/foto/saline-specchio-2560.webp 2560w" sizes="100vw"
+           data-place="Saline al tramonto, Trapani" data-coords="38.0° N · 12.5° E" data-exif="X100T · 23mm · f/2 · 1/30s · ISO 200">
+      <img class="frame" alt=""
+           data-srcset="assets/foto/padiglione-neve-1280.webp 1280w, assets/foto/padiglione-neve-1920.webp 1920w, assets/foto/padiglione-neve-2560.webp 2560w" sizes="100vw"
+           data-place="Padiglione cinese sotto la neve, Varsavia" data-coords="52.2° N · 21.0° E" data-exif="Yashica FX-D Quartz · 50mm · pellicola">
+      <img class="frame" alt=""
+           data-srcset="assets/foto/erice-belvedere-1280.webp 1280w, assets/foto/erice-belvedere-1920.webp 1920w, assets/foto/erice-belvedere-2560.webp 2560w" sizes="100vw"
+           data-place="Belvedere di Erice" data-coords="38.0° N · 12.6° E" data-exif="X100T · 23mm · f/11 · 1/500s · ISO 1250">
+      <img class="frame" alt=""
+           data-srcset="assets/foto/citylife-1280.webp 1280w, assets/foto/citylife-1920.webp 1920w, assets/foto/citylife-2560.webp 2560w" sizes="100vw"
+           data-place="Śródmieście, Varsavia" data-coords="52.2° N · 21.0° E" data-exif="Yashica FX-D Quartz · 50mm · pellicola">
+      <img class="frame" alt=""
+           data-srcset="assets/foto/saline-mulino-1280.webp 1280w, assets/foto/saline-mulino-1920.webp 1920w, assets/foto/saline-mulino-2560.webp 2560w" sizes="100vw"
+           data-place="Saline, Trapani" data-coords="38.0° N · 12.5° E" data-exif="X100T · 23mm · f/11 · 1/125s · ISO 100">
     </div>
+    <div class="iris" aria-hidden="true"></div>
+    <div class="flash" aria-hidden="true"></div>
+    <div class="reticle" aria-hidden="true"></div>
+
+    <div class="vf" aria-hidden="true">
+      <span class="vf-corner tl"></span><span class="vf-corner tr"></span>
+      <span class="vf-corner bl"></span><span class="vf-corner br"></span>
+    </div>
+
+    <div class="hero-copy">
+      <h1 class="hero-name" aria-label="Claudio Santoro">
+        <span class="line"><span>Claudio</span></span>
+        <span class="line"><span>Santoro</span></span>
+      </h1>
+      <p class="hero-lead">
+        Sono un <strong>Full-Stack Developer</strong> di Trapani e costruisco esperienze digitali pulite,
+        veloci e pensate per chi le usa: dalle prime righe di HTML a prodotti reali in produzione,
+        con Nest.js, React e PostgreSQL. Quando chiudo l'editor, apro l'otturatore.
+        <strong>Hai un'idea? Costruiamola insieme.</strong>
+      </p>
+      <div class="hero-cta">
+        <a href="#projects" class="btn btn-solid">Vedi i progetti</a>
+        <a href="#contact" class="btn">Contattami</a>
+      </div>
+    </div>
+
+    <div class="hud">
+      <span class="hud-rec hud-place"></span>
+      <span class="hud-coords"></span>
+      <span class="hud-exif"></span>
+    </div>
+    <button class="shutter" type="button" aria-label="Scatta: mostra la foto successiva">
+      <span class="shutter-count" aria-hidden="true"></span>
+    </button>
   </header>
 
-
-  <!-- ════════════════════════════════════
-       PROJECTS
-  ════════════════════════════════════ -->
-  <section id="projects" class="max-w-5xl mx-auto px-6 py-20">
-
-    <div class="divider mb-12">
-      <h2 class="font-display text-2xl md:text-3xl whitespace-nowrap text-white">Progetti in evidenza</h2>
+  <main>
+  <!-- ════════ PROJECTS ════════ -->
+  <section id="projects" class="section">
+    <div class="section-head">
+      <h2 class="section-title reveal">Progetti in evidenza</h2>
+      <p class="section-note">Prodotti veri, online, usati da persone vere.</p>
     </div>
 
-    <article class="card-hover bg-white rounded-3xl overflow-hidden shadow-md flex flex-col md:flex-row">
-
-      <!-- Image -->
-      <a href="https://hanging-around.com" target="_blank" rel="noopener noreferrer" class="md:w-2/5 h-56 md:h-auto shrink-0 overflow-hidden group bg-tropical flex items-center justify-center p-6"
-         aria-label="Visita il sito di Hanging Around (si apre in una nuova scheda)">
-        <img src="assets/logonuovo.png" class="max-w-full max-h-full object-contain transition duration-500 group-hover:scale-105" alt="Logo di Hanging Around"/>
-      </a>
-
-      <!-- Details -->
-      <div class="flex-1 p-6 md:p-8 flex flex-col justify-between">
-        <div>
-          <a href="progetti/hanging-around.html" class="inline-block">
-            <h3 class="font-display text-2xl md:text-3xl mt-1 mb-3 text-tropical hover:opacity-70 transition">HANGING AROUND</h3>
-          </a>
-          <p class="text-sm leading-relaxed mb-6" style="color:#5a5a6a;">
-            Hanging Around è un'app web e mobile che crea uno spazio digitale dove condividere passioni
-            e hobby e partecipare alle attività intorno a te. Pensata per il territorio siciliano, mette in
-            contatto le persone e costruisce comunità più ampie in una terra segnata da una forte chiusura
-            sociale e da un basso capitale sociale "ponte". Online su hanging-around.com, con deploy su Render
-            dietro Cloudflare.
-          </p>
-          <div class="flex gap-2 flex-wrap mb-6">
-            <span class="badge text-xs px-3 py-1 rounded-full">Nest.js</span>
-            <span class="badge text-xs px-3 py-1 rounded-full">TypeScript</span>
-            <span class="badge text-xs px-3 py-1 rounded-full">Prisma</span>
-            <span class="badge text-xs px-3 py-1 rounded-full">PostgreSQL</span>
-            <span class="badge text-xs px-3 py-1 rounded-full">Tailwind CSS</span>
-            <span class="badge text-xs px-3 py-1 rounded-full">PWA</span>
-            <span class="badge text-xs px-3 py-1 rounded-full">React Native</span>
-            <span class="badge text-xs px-3 py-1 rounded-full">Render</span>
-            <span class="badge text-xs px-3 py-1 rounded-full">Cloudflare</span>
-          </div>
+    <article class="project">
+      <a class="project-visual" href="progetti/hanging-around.html" aria-label="Case study di Hanging Around">
+        <div class="stage fan">
+          <img src="assets/hanging-around/landing.webp" alt="" loading="lazy" width="780" height="1688">
+          <img src="assets/hanging-around/homepage.webp" alt="Schermata home dell'app Hanging Around" loading="lazy" width="780" height="1688">
+          <img src="assets/hanging-around/eventi.webp" alt="" loading="lazy" width="780" height="1688">
         </div>
-
-        <div class="flex gap-3 flex-wrap">
-          <a href="progetti/hanging-around.html"
-             class="flex items-center gap-2 text-white text-sm font-medium px-5 py-2.5 rounded-full hover:opacity-90 transition"
-             style="background-color:#36213E;color:#fff;">
-            Leggi il case study
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path d="M5 12h14M12 5l7 7-7 7"/>
-            </svg>
-          </a>
-          <a href="https://hanging-around.com" target="_blank" rel="noopener noreferrer"
-             class="btn-outline flex items-center gap-2 text-sm font-medium px-5 py-2.5 rounded-full">
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/>
-            </svg>
+        <img class="project-logo" src="assets/logonuovo.png" alt="" loading="lazy">
+      </a>
+      <div class="project-body">
+        <h3 class="project-title"><a href="progetti/hanging-around.html">Hanging Around</a></h3>
+        <p class="project-text">
+          Un'app web e mobile che crea uno spazio digitale dove condividere passioni e hobby e partecipare
+          alle attività intorno a te. Pensata per il territorio siciliano, mette in contatto le persone e
+          costruisce comunità più ampie in una terra segnata da una forte chiusura sociale e da un basso
+          capitale sociale "ponte". Online su hanging-around.com, con deploy su Render dietro Cloudflare.
+        </p>
+        <ul class="tags" aria-label="Tecnologie">
+          <li>Nest.js</li><li>TypeScript</li><li>Prisma</li><li>PostgreSQL</li><li>Tailwind CSS</li>
+          <li>PWA</li><li>React Native</li><li>Render</li><li>Cloudflare</li>
+        </ul>
+        <div class="project-links">
+          <a href="progetti/hanging-around.html" class="btn btn-solid">Leggi il case study</a>
+          <a href="https://hanging-around.com" target="_blank" rel="noopener noreferrer" class="btn">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/></svg>
             Sito live
           </a>
-          <a href="https://github.com/sebastian0x7b/HangingAround" target="_blank" rel="noopener noreferrer"
-             class="btn-outline flex items-center gap-2 text-sm font-medium px-5 py-2.5 rounded-full">
-            <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/>
-            </svg>
-            GitHub
-          </a>
+          <a href="https://github.com/sebastian0x7b/HangingAround" target="_blank" rel="noopener noreferrer" class="btn">GitHub</a>
         </div>
       </div>
     </article>
 
-    <article class="card-hover bg-white rounded-3xl overflow-hidden shadow-md flex flex-col md:flex-row mt-8">
-
-      <!-- Image -->
-      <a href="progetti/egadicharter.html" class="md:w-2/5 h-56 md:h-auto shrink-0 overflow-hidden group flex items-center justify-center p-10"
-         style="background-color:#0f3d56;" aria-label="Apri il case study di Bellavia Egadi Charter">
-        <img src="assets/egadicharter/logo.svg" class="max-w-full max-h-full object-contain transition duration-500 group-hover:scale-105" alt="Logo di Bellavia Egadi Charter"/>
+    <article class="project">
+      <a class="project-visual" href="progetti/egadicharter.html" aria-label="Case study di Bellavia Egadi Charter">
+        <div class="stage duo">
+          <img class="desk" src="assets/egadicharter/home-desktop.webp" alt="Home del sito Bellavia Egadi Charter su desktop" loading="lazy" width="1440" height="900">
+          <img class="phone" src="assets/egadicharter/home-mobile.webp" alt="" loading="lazy" width="780" height="1688">
+        </div>
       </a>
-
-      <!-- Details -->
-      <div class="flex-1 p-6 md:p-8 flex flex-col justify-between">
-        <div>
-          <a href="progetti/egadicharter.html" class="inline-block">
-            <h3 class="font-display text-2xl md:text-3xl mt-1 mb-3 text-tropical hover:opacity-70 transition">BELLAVIA EGADI CHARTER</h3>
-          </a>
-          <p class="text-sm leading-relaxed mb-6" style="color:#5a5a6a;">
-            Sito vetrina per escursioni in gommone da Trapani alle Isole Egadi. Sette lingue, pagine
-            statiche prerenderizzate per la SEO, previsioni del mare in tempo reale da Open-Meteo e
-            prenotazioni via WhatsApp — distribuito come immagine Docker con Nginx e Caddy.
-          </p>
-          <div class="flex gap-2 flex-wrap mb-6">
-            <span class="badge text-xs px-3 py-1 rounded-full">React</span>
-            <span class="badge text-xs px-3 py-1 rounded-full">TypeScript</span>
-            <span class="badge text-xs px-3 py-1 rounded-full">Vite</span>
-            <span class="badge text-xs px-3 py-1 rounded-full">CSS Modules</span>
-            <span class="badge text-xs px-3 py-1 rounded-full">Docker</span>
-            <span class="badge text-xs px-3 py-1 rounded-full">Nginx</span>
-          </div>
-        </div>
-
-        <div class="flex gap-3 flex-wrap">
-          <a href="progetti/egadicharter.html"
-             class="flex items-center gap-2 text-white text-sm font-medium px-5 py-2.5 rounded-full hover:opacity-90 transition"
-             style="background-color:#36213E;color:#fff;">
-            Leggi il case study
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path d="M5 12h14M12 5l7 7-7 7"/>
-            </svg>
-          </a>
-          <a href="https://github.com/Claudio-Santoro/egadicharter" target="_blank" rel="noopener noreferrer"
-             class="btn-outline flex items-center gap-2 text-sm font-medium px-5 py-2.5 rounded-full">
-            <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/>
-            </svg>
-            GitHub
-          </a>
+      <div class="project-body">
+        <h3 class="project-title"><a href="progetti/egadicharter.html">Bellavia Egadi Charter</a></h3>
+        <p class="project-text">
+          Sito vetrina per escursioni in gommone da Trapani alle Isole Egadi. Sette lingue, pagine statiche
+          prerenderizzate per la SEO, previsioni del mare in tempo reale da Open-Meteo e prenotazioni via
+          WhatsApp, distribuito come immagine Docker con Nginx e Caddy.
+        </p>
+        <ul class="tags" aria-label="Tecnologie">
+          <li>React</li><li>TypeScript</li><li>Vite</li><li>CSS Modules</li><li>Docker</li><li>Nginx</li>
+        </ul>
+        <div class="project-links">
+          <a href="progetti/egadicharter.html" class="btn btn-solid">Leggi il case study</a>
+          <a href="https://github.com/Claudio-Santoro/egadicharter" target="_blank" rel="noopener noreferrer" class="btn">GitHub</a>
         </div>
       </div>
     </article>
-
   </section>
 
+  <!-- ════════ PHOTO BAND ════════ -->
+  <figure class="band">
+    <img src="assets/foto/riflesso-ghiaccio-1920.webp"
+         srcset="assets/foto/riflesso-ghiaccio-1280.webp 1280w, assets/foto/riflesso-ghiaccio-1920.webp 1920w, assets/foto/riflesso-ghiaccio-2560.webp 2560w" sizes="100vw"
+         alt="Canale ghiacciato tra rive innevate, con un albero inclinato riflesso nella luce del tramonto" loading="lazy">
+    <p class="band-quote">Il codice e la pellicola chiedono la stessa cosa: pazienza.</p>
+    <figcaption><span>Canale ghiacciato, Varsavia</span><span class="mono">Yashica FX-D Quartz · 50mm · pellicola</span></figcaption>
+  </figure>
 
-  <!-- ════════════════════════════════════
-       SKILLS
-  ════════════════════════════════════ -->
-  <section id="skills" class="max-w-5xl mx-auto px-6 py-20">
-
-    <div class="divider mb-12">
-      <h2 class="font-display text-2xl md:text-3xl whitespace-nowrap text-white">Competenze e strumenti</h2>
+  <!-- ════════ PHOTOGRAPHY ════════ -->
+  <section id="photos" class="section">
+    <div class="section-head">
+      <h2 class="section-title reveal">Fotografia</h2>
+      <p class="section-note">Tocca uno scatto per aprirlo. Con le frecce scorri il rullino.</p>
+    </div>
+    <div class="photo-intro">
+      <img src="me.jpg" alt="Ritratto di Claudio Santoro" loading="lazy" width="210" height="264">
+      <p>
+        Scatto in <strong>analogico</strong> con una <strong>Yashica FX-D Quartz</strong> e un 50mm,
+        e in digitale con una <strong>Fujifilm X100T</strong>: i parchi di Varsavia nelle stagioni, le saline,
+        la costa e le montagne intorno a Trapani. Guardare attraverso il mirino mi ha insegnato a curare
+        inquadratura, luce e dettagli, le stesse cose che cerco in un'interfaccia.
+      </p>
     </div>
 
-    <!-- Legend -->
-    <div class="flex items-center gap-6 mb-6 text-xs text-white/70">
-      <span class="flex items-center gap-1.5"><span class="text-white text-sm leading-none">&#9679;</span> Usato in progetti reali</span>
-      <span class="flex items-center gap-1.5"><span class="text-white/70 text-sm leading-none">&#9675;</span> Studiato / esercizi</span>
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-
-      <!-- Frontend -->
-      <div class="bg-white rounded-2xl p-6 md:p-8 shadow-md">
-        <div class="flex items-center gap-3 mb-6">
-          <span class="w-9 h-9 rounded-full flex items-center justify-center shrink-0"
-                style="background-color:rgba(54,33,62,0.08);">
-            <svg class="w-4 h-4 text-tropical" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <rect x="2" y="3" width="20" height="14" rx="2"/>
-              <path d="M8 21h8M12 17v4"/>
-            </svg>
-          </span>
-          <h3 class="font-display text-xl text-tropical">Frontend</h3>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <span class="badge text-sm px-4 py-2 rounded-full">HTML <sup class="text-grey">&#9679;</sup></span>
-          <span class="badge text-sm px-4 py-2 rounded-full">CSS <sup class="text-grey">&#9679;</sup></span>
-          <span class="badge text-sm px-4 py-2 rounded-full">JavaScript <sup class="text-grey">&#9679;</sup></span>
-          <span class="badge text-sm px-4 py-2 rounded-full">TypeScript <sup class="text-grey">&#9679;</sup></span>
-          <span class="badge text-sm px-4 py-2 rounded-full">React <sup class="text-grey">&#9679;</sup></span>
-          <span class="badge text-sm px-4 py-2 rounded-full">React Native <sup class="text-grey">&#9679;</sup></span>
-          <span class="badge text-sm px-4 py-2 rounded-full">Expo <sup class="text-grey">&#9679;</sup></span>
-          <span class="badge text-sm px-4 py-2 rounded-full">Tailwind CSS <sup class="text-grey">&#9679;</sup></span>
-          <span class="badge text-sm px-4 py-2 rounded-full">CSS Modules <sup class="text-grey">&#9679;</sup></span>
-          <span class="badge text-sm px-4 py-2 rounded-full">Vite <sup class="text-grey">&#9679;</sup></span>
-          <span class="badge text-sm px-4 py-2 rounded-full">PWA <sup class="text-grey">&#9679;</sup></span>
-          <span class="badge text-sm px-4 py-2 rounded-full">Next.js <sup class="text-grey">&#9675;</sup></span>
-          <span class="badge text-sm px-4 py-2 rounded-full">Angular <sup class="text-grey">&#9675;</sup></span>
-          <span class="badge text-sm px-4 py-2 rounded-full">Flutter <sup class="text-grey">&#9675;</sup></span>
-          <span class="badge text-sm px-4 py-2 rounded-full">Dart <sup class="text-grey">&#9675;</sup></span>
-        </div>
+    <div class="strip-wrap">
+      <div class="strip" role="list" aria-label="Rullino fotografico">
+        <button class="shot" role="listitem" data-full="assets/foto/salice-stagno-1920.webp" data-place="Salici sullo stagno, parco Łazienki, Varsavia" data-exif="Yashica FX-D Quartz · 50mm · pellicola"><img src="assets/foto/salice-stagno-960.webp" alt="Rami di salice sopra uno stagno che riflette cespugli rossi" loading="lazy" width="960" height="640"><span class="edge">01</span></button>
+        <button class="shot" role="listitem" data-full="assets/foto/trapani-erice-1920.webp" data-place="Lungomare di Trapani, Erice sullo sfondo" data-exif="X100T · 23mm · f/5.6 · 1/250s · ISO 200"><img src="assets/foto/trapani-erice-960.webp" alt="Scogli e mura di Trapani con il monte di Erice sotto le nuvole" loading="lazy" width="960" height="640"><span class="edge">02</span></button>
+        <button class="shot" role="listitem" data-full="assets/foto/canale-dallalto-1920.webp" data-place="Canale in autunno, Varsavia" data-exif="Yashica FX-D Quartz · 50mm · pellicola"><img src="assets/foto/canale-dallalto-960.webp" alt="Un canale tra alberi autunnali visto dall'alto, con persone a passeggio" loading="lazy" width="960" height="640"><span class="edge">03</span></button>
+        <button class="shot" role="listitem" data-full="assets/foto/cala-rocce-1920.webp" data-place="Caletta, Sicilia occidentale" data-exif="X100T · 23mm · f/5.6 · 1/250s · ISO 200"><img src="assets/foto/cala-rocce-960.webp" alt="Caletta di ciottoli tra rocce bianche e mare turchese" loading="lazy" width="960" height="640"><span class="edge">04</span></button>
+        <button class="shot" role="listitem" data-full="assets/foto/ruscello-autunno-1920.webp" data-place="Ruscello in autunno, Varsavia" data-exif="Yashica FX-D Quartz · 50mm · pellicola"><img src="assets/foto/ruscello-autunno-960.webp" alt="Ruscello che riflette il cielo tra sponde di foglie arancioni" loading="lazy" width="960" height="640"><span class="edge">05</span></button>
+        <button class="shot" role="listitem" data-full="assets/foto/castello-venere-1920.webp" data-place="Castello di Venere, Erice" data-exif="X100T · 23mm · f/11 · 1/250s · ISO 1250"><img src="assets/foto/castello-venere-960.webp" alt="Il Castello di Venere sulla rupe, con un mare di nuvole sotto" loading="lazy" width="960" height="640"><span class="edge">06</span></button>
+        <button class="shot" role="listitem" data-full="assets/foto/lazienki-bn-1920.webp" data-place="Concerto nel parco Łazienki, Varsavia" data-exif="Yashica FX-D Quartz · 50mm · pellicola bianco e nero"><img src="assets/foto/lazienki-bn-960.webp" alt="Pubblico seduto nell'erba sotto alti alberi in controluce, in bianco e nero" loading="lazy" width="960" height="640"><span class="edge">07</span></button>
+        <button class="shot" role="listitem" data-full="assets/foto/tramonto-onde-1920.webp" data-place="Tramonto sul mare, Sicilia occidentale" data-exif="X100T · 23mm · f/8 · 1/60s · ISO 200"><img src="assets/foto/tramonto-onde-960.webp" alt="Il sole basso sul mare e la sua luce sulle onde a riva" loading="lazy" width="960" height="640"><span class="edge">08</span></button>
+        <button class="shot" role="listitem" data-full="assets/foto/foglie-gialle-1920.webp" data-place="Ippocastani, Varsavia" data-exif="Yashica FX-D Quartz · 50mm · pellicola"><img src="assets/foto/foglie-gialle-960.webp" alt="Foglie gialle di ippocastano in controluce" loading="lazy" width="960" height="640"><span class="edge">09</span></button>
+        <button class="shot" role="listitem" data-full="assets/foto/cofano-prati-1920.webp" data-place="Monte Cofano tra la nebbia" data-exif="X100T · 23mm · f/3.6 · 1/500s · ISO 200"><img src="assets/foto/cofano-prati-960.webp" alt="Prati verdi sul pendio e Monte Cofano tra la foschia sul mare" loading="lazy" width="960" height="640"><span class="edge">10</span></button>
+        <button class="shot" role="listitem" data-full="assets/foto/sirena-ponte-1920.webp" data-place="La Sirena e il ponte Świętokrzyski, Varsavia" data-exif="Yashica FX-D Quartz · 50mm · pellicola"><img src="assets/foto/sirena-ponte-960.webp" alt="La statua della Sirena di Varsavia davanti al ponte strallato, con uno stormo in volo" loading="lazy" width="960" height="640"><span class="edge">11</span></button>
+        <button class="shot" role="listitem" data-full="assets/foto/tramonto-mare-1920.webp" data-place="Tramonto sul mare, Trapani" data-exif="X100T · 23mm · f/11 · 1/60s · ISO 100"><img src="assets/foto/tramonto-mare-960.webp" alt="Tramonto arancione sul mare" loading="lazy" width="960" height="640"><span class="edge">12</span></button>
+        <button class="shot" role="listitem" data-full="assets/foto/nuvole-1920.webp" data-place="Cielo a pecorelle, Varsavia" data-exif="Yashica FX-D Quartz · 50mm · pellicola"><img src="assets/foto/nuvole-960.webp" alt="Nuvole a pecorelle rosate su cielo azzurro" loading="lazy" width="960" height="640"><span class="edge">13</span></button>
+        <button class="shot" role="listitem" data-full="assets/foto/onde-1920.webp" data-place="Onde, Trapani" data-exif="X100T · 23mm · f/10 · 1/30s · ISO 200"><img src="assets/foto/onde-960.webp" alt="Onde mosse a riva con tempo lungo" loading="lazy" width="960" height="640"><span class="edge">14</span></button>
+        <button class="shot" role="listitem" data-full="assets/foto/belweder-alberi-1920.webp" data-place="Belweder tra gli alberi, Varsavia" data-exif="Yashica FX-D Quartz · 50mm · pellicola"><img src="assets/foto/belweder-alberi-960.webp" alt="Il Belweder lontano tra alberi rossi e verdi, riflesso in un canale" loading="lazy" width="960" height="640"><span class="edge">15</span></button>
+        <button class="shot" role="listitem" data-full="assets/foto/caletta-1920.webp" data-place="Caletta, Sicilia occidentale" data-exif="X100T · 23mm · f/2.2 · 1/250s · ISO 100"><img src="assets/foto/caletta-960.webp" alt="Caletta rocciosa sul mare" loading="lazy" width="960" height="640"><span class="edge">16</span></button>
+        <button class="shot" role="listitem" data-full="assets/foto/stagno-ghiacciato-1920.webp" data-place="Stagno ghiacciato, Varsavia" data-exif="Yashica FX-D Quartz · 50mm · pellicola"><img src="assets/foto/stagno-ghiacciato-960.webp" alt="Superficie di uno stagno con piccoli cerchi d'acqua, tra verde e luce" loading="lazy" width="960" height="640"><span class="edge">17</span></button>
+        <button class="shot" role="listitem" data-full="assets/foto/vistola-tramonto-1920.webp" data-place="La Vistola al tramonto, Varsavia" data-exif="X100T · 23mm · f/5.6 · 1/30s · ISO 200"><img src="assets/foto/vistola-tramonto-960.webp" alt="Il fiume Vistola al tramonto con lo skyline di Varsavia in lontananza" loading="lazy" width="960" height="640"><span class="edge">18</span></button>
+        <button class="shot" role="listitem" data-full="assets/foto/albero-citta-1920.webp" data-place="Albero in città, Varsavia" data-exif="Yashica FX-D Quartz · 50mm · pellicola"><img src="assets/foto/albero-citta-960.webp" alt="Un albero spoglio tra grattacieli sotto un cielo grigio" loading="lazy" width="960" height="640"><span class="edge">19</span></button>
+        <button class="shot" role="listitem" data-full="assets/foto/costa-1920.webp" data-place="Costa, Sicilia occidentale" data-exif="X100T · 23mm · f/5.6 · 1/250s · ISO 100"><img src="assets/foto/costa-960.webp" alt="Costa rocciosa sul mare calmo" loading="lazy" width="960" height="640"><span class="edge">20</span></button>
+        <button class="shot" role="listitem" data-full="assets/foto/torre-finestre-1920.webp" data-place="Finestre accese, Varsavia" data-exif="Yashica FX-D Quartz · 50mm · pellicola"><img src="assets/foto/torre-finestre-960.webp" alt="Grattacielo di vetro con uffici illuminati accanto a una facciata con luci arancioni" loading="lazy" width="960" height="640"><span class="edge">21</span></button>
+        <button class="shot" role="listitem" data-full="assets/foto/parco-autunno-1920.webp" data-place="Parco Łazienki in autunno, Varsavia" data-exif="Yashica FX-D Quartz · 50mm · pellicola"><img src="assets/foto/parco-autunno-960.webp" alt="Sentiero tra alberi alti e foglie gialle, con panchine" loading="lazy" width="960" height="640"><span class="edge">22</span></button>
+        <button class="shot" role="listitem" data-full="assets/foto/tramonto-isola-1920.webp" data-place="Ultima luce, Sicilia occidentale" data-exif="X100T · 23mm · f/2 · 1/125s · ISO 800"><img src="assets/foto/tramonto-isola-960.webp" alt="Profilo di un promontorio sul mare dopo il tramonto" loading="lazy" width="960" height="640"><span class="edge">23</span></button>
       </div>
-
-      <!-- Backend -->
-      <div class="bg-white rounded-2xl p-6 md:p-8 shadow-md">
-        <div class="flex items-center gap-3 mb-6">
-          <span class="w-9 h-9 rounded-full flex items-center justify-center shrink-0"
-                style="background-color:rgba(54,33,62,0.08);">
-            <svg class="w-4 h-4 text-tropical" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <rect x="2" y="2" width="20" height="8" rx="2"/>
-              <rect x="2" y="14" width="20" height="8" rx="2"/>
-              <line x1="6" y1="6" x2="6.01" y2="6"/>
-              <line x1="6" y1="18" x2="6.01" y2="18"/>
-            </svg>
-          </span>
-          <h3 class="font-display text-xl text-tropical">Backend</h3>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <span class="badge text-sm px-4 py-2 rounded-full">Node.js <sup class="text-grey">&#9679;</sup></span>
-          <span class="badge text-sm px-4 py-2 rounded-full">Nest.js <sup class="text-grey">&#9679;</sup></span>
-          <span class="badge text-sm px-4 py-2 rounded-full">REST API <sup class="text-grey">&#9679;</sup></span>
-          <span class="badge text-sm px-4 py-2 rounded-full">JWT / Passport <sup class="text-grey">&#9679;</sup></span>
-          <span class="badge text-sm px-4 py-2 rounded-full">Web Push <sup class="text-grey">&#9679;</sup></span>
-          <span class="badge text-sm px-4 py-2 rounded-full">Claude API <sup class="text-grey">&#9679;</sup></span>
-          <span class="badge text-sm px-4 py-2 rounded-full">Express <sup class="text-grey">&#9675;</sup></span>
-          <span class="badge text-sm px-4 py-2 rounded-full">Java <sup class="text-grey">&#9675;</sup></span>
-          <span class="badge text-sm px-4 py-2 rounded-full">Python <sup class="text-grey">&#9675;</sup></span>
-          <span class="badge text-sm px-4 py-2 rounded-full">PHP <sup class="text-grey">&#9675;</sup></span>
-          <span class="badge text-sm px-4 py-2 rounded-full">Laravel <sup class="text-grey">&#9675;</sup></span>
-        </div>
+      <div class="strip-nav">
+        <button type="button" data-strip="-1" aria-label="Scatti precedenti"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+        <button type="button" data-strip="1" aria-label="Scatti successivi"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
       </div>
-
-      <!-- Database -->
-      <div class="bg-white rounded-2xl p-6 md:p-8 shadow-md">
-        <div class="flex items-center gap-3 mb-6">
-          <span class="w-9 h-9 rounded-full flex items-center justify-center shrink-0"
-                style="background-color:rgba(54,33,62,0.08);">
-            <svg class="w-4 h-4 text-tropical" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <ellipse cx="12" cy="5" rx="9" ry="3"/>
-              <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
-              <path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/>
-            </svg>
-          </span>
-          <h3 class="font-display text-xl text-tropical">Database</h3>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <span class="badge text-sm px-4 py-2 rounded-full">PostgreSQL <sup class="text-grey">&#9679;</sup></span>
-          <span class="badge text-sm px-4 py-2 rounded-full">Prisma <sup class="text-grey">&#9679;</sup></span>
-          <span class="badge text-sm px-4 py-2 rounded-full">SQLite <sup class="text-grey">&#9675;</sup></span>
-        </div>
-      </div>
-
-      <!-- Tools -->
-      <div class="bg-white rounded-2xl p-6 md:p-8 shadow-md">
-        <div class="flex items-center gap-3 mb-6">
-          <span class="w-9 h-9 rounded-full flex items-center justify-center shrink-0"
-                style="background-color:rgba(54,33,62,0.08);">
-            <svg class="w-4 h-4 text-tropical" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2-2 2.6-2.6z"/>
-            </svg>
-          </span>
-          <h3 class="font-display text-xl text-tropical">Strumenti e DevOps</h3>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <span class="badge text-sm px-4 py-2 rounded-full">Git <sup class="text-grey">&#9679;</sup></span>
-          <span class="badge text-sm px-4 py-2 rounded-full">GitHub <sup class="text-grey">&#9679;</sup></span>
-          <span class="badge text-sm px-4 py-2 rounded-full">GitHub Actions <sup class="text-grey">&#9679;</sup></span>
-          <span class="badge text-sm px-4 py-2 rounded-full">Docker <sup class="text-grey">&#9679;</sup></span>
-          <span class="badge text-sm px-4 py-2 rounded-full">Render <sup class="text-grey">&#9679;</sup></span>
-          <span class="badge text-sm px-4 py-2 rounded-full">Cloudflare <sup class="text-grey">&#9679;</sup></span>
-          <span class="badge text-sm px-4 py-2 rounded-full">Jest <sup class="text-grey">&#9679;</sup></span>
-          <span class="badge text-sm px-4 py-2 rounded-full">Playwright <sup class="text-grey">&#9679;</sup></span>
-          <span class="badge text-sm px-4 py-2 rounded-full">pnpm <sup class="text-grey">&#9679;</sup></span>
-          <span class="badge text-sm px-4 py-2 rounded-full">Postman <sup class="text-grey">&#9679;</sup></span>
-          <span class="badge text-sm px-4 py-2 rounded-full">VS Code <sup class="text-grey">&#9679;</sup></span>
-          <span class="badge text-sm px-4 py-2 rounded-full">Claude Code <sup class="text-grey">&#9679;</sup></span>
-          <span class="badge text-sm px-4 py-2 rounded-full">Nginx <sup class="text-grey">&#9675;</sup></span>
-          <span class="badge text-sm px-4 py-2 rounded-full">Caddy <sup class="text-grey">&#9675;</sup></span>
-          <span class="badge text-sm px-4 py-2 rounded-full">HTTPie <sup class="text-grey">&#9675;</sup></span>
-        </div>
-      </div>
-
     </div>
   </section>
 
+  <dialog class="lightbox" aria-label="Foto ingrandita">
+    <button class="lightbox-close" type="button" aria-label="Chiudi">&times;</button>
+    <figure>
+      <img alt="">
+      <figcaption><span class="lb-place"></span><span class="mono lb-exif"></span></figcaption>
+    </figure>
+  </dialog>
 
-  <!-- ════════════════════════════════════
-       JOURNEY / TIMELINE
-  ════════════════════════════════════ -->
-  <section id="journey" class="max-w-5xl mx-auto px-6 py-20">
-
-    <div class="divider mb-4">
-      <h2 class="font-display text-2xl md:text-3xl whitespace-nowrap text-white">Il mio percorso</h2>
+  <!-- ════════ SKILLS ════════ -->
+  <section id="skills" class="section">
+    <div class="section-head">
+      <h2 class="section-title reveal">Competenze e strumenti</h2>
+      <p class="section-note">Cosa uso davvero e cosa sto studiando, senza gonfiare la lista.</p>
     </div>
-    <p class="text-center text-sm text-white/60 mb-12 max-w-xl mx-auto">
-      Come sono diventato full-stack developer — le tecnologie che ho imparato e cosa ci ho costruito.
-    </p>
+    <div class="legend">
+      <span><i class="dot used"></i> Usato in progetti reali</span>
+      <span><i class="dot"></i> Studiato / esercizi</span>
+    </div>
+    <div class="skills">
+      <div class="skill-group">
+        <h3>Frontend <span class="mono">15</span></h3>
+        <ul class="skill-list">
+          <li class="used">HTML</li><li class="used">CSS</li><li class="used">JavaScript</li><li class="used">TypeScript</li>
+          <li class="used">React</li><li class="used">React Native</li><li class="used">Expo</li><li class="used">Tailwind CSS</li>
+          <li class="used">CSS Modules</li><li class="used">Vite</li><li class="used">PWA</li>
+          <li>Next.js</li><li>Angular</li><li>Flutter</li><li>Dart</li>
+        </ul>
+      </div>
+      <div class="skill-group">
+        <h3>Backend <span class="mono">11</span></h3>
+        <ul class="skill-list">
+          <li class="used">Node.js</li><li class="used">Nest.js</li><li class="used">REST API</li><li class="used">JWT / Passport</li>
+          <li class="used">Web Push</li><li class="used">Claude API</li>
+          <li>Express</li><li>Java</li><li>Python</li><li>PHP</li><li>Laravel</li>
+        </ul>
+      </div>
+      <div class="skill-group">
+        <h3>Database <span class="mono">3</span></h3>
+        <ul class="skill-list">
+          <li class="used">PostgreSQL</li><li class="used">Prisma</li><li>SQLite</li>
+        </ul>
+      </div>
+      <div class="skill-group">
+        <h3>Strumenti e DevOps <span class="mono">15</span></h3>
+        <ul class="skill-list">
+          <li class="used">Git</li><li class="used">GitHub</li><li class="used">GitHub Actions</li><li class="used">Docker</li>
+          <li class="used">Render</li><li class="used">Cloudflare</li><li class="used">Jest</li><li class="used">Playwright</li>
+          <li class="used">pnpm</li><li class="used">Postman</li><li class="used">VS Code</li><li class="used">Claude Code</li>
+          <li>Nginx</li><li>Caddy</li><li>HTTPie</li>
+        </ul>
+      </div>
+    </div>
+  </section>
 
-    <ol class="relative border-s border-white/20 ms-3 max-w-2xl mx-auto">
+  <!-- ════════ PHOTO BAND ════════ -->
+  <figure class="band">
+    <img src="assets/foto/monte-cofano-1920.webp"
+         srcset="assets/foto/monte-cofano-1280.webp 1280w, assets/foto/monte-cofano-1920.webp 1920w, assets/foto/monte-cofano-2560.webp 2560w" sizes="100vw"
+         alt="La piana verso Monte Cofano e il golfo, vista dalla montagna" loading="lazy">
+    <figcaption><span>Monte Cofano dall'alto</span><span class="mono">X100T · 23mm · f/2 · 1/1600s · ISO 200</span></figcaption>
+  </figure>
 
-      <!-- Edit the years to match your real timeline -->
-      <li class="mb-12 ms-8" data-reveal>
-        <span class="absolute w-3.5 h-3.5 rounded-full -start-[7px] mt-1.5 bg-tropical dark:bg-white ring-4 ring-[#f0eef4] dark:ring-black"></span>
-        <p class="text-xs uppercase tracking-widest text-grey mb-1">Feb 2025 · Le basi</p>
-        <h3 class="font-display text-xl text-white mb-2">Le prime righe di codice</h3>
-        <p class="text-sm text-white/80 mb-3">Ho imparato come funziona il web dalle fondamenta — struttura, stile e comportamento — e ho pubblicato i miei primi siti statici.</p>
-        <div class="flex gap-2 flex-wrap">
-          <span class="text-xs px-3 py-1 rounded-full border border-white/20 text-white/80">HTML</span>
-          <span class="text-xs px-3 py-1 rounded-full border border-white/20 text-white/80">CSS</span>
-          <span class="text-xs px-3 py-1 rounded-full border border-white/20 text-white/80">JavaScript</span>
-        </div>
+  <!-- ════════ JOURNEY ════════ -->
+  <section id="journey" class="section">
+    <div class="section-head">
+      <h2 class="section-title reveal">Il mio percorso</h2>
+      <p class="section-note">Come sono diventato full-stack developer: cosa ho imparato e cosa ci ho costruito.</p>
+    </div>
+    <ol class="timeline">
+      <li class="step">
+        <time>Feb 2025 · Le basi</time>
+        <h3>Le prime righe di codice</h3>
+        <p>Ho imparato come funziona il web dalle fondamenta (struttura, stile e comportamento) e ho pubblicato i miei primi siti statici.</p>
+        <ul class="tags"><li>HTML</li><li>CSS</li><li>JavaScript</li></ul>
       </li>
-
-      <li class="mb-12 ms-8" data-reveal>
-        <span class="absolute w-3.5 h-3.5 rounded-full -start-[7px] mt-1.5 bg-tropical dark:bg-white ring-4 ring-[#f0eef4] dark:ring-black"></span>
-        <p class="text-xs uppercase tracking-widest text-grey mb-1">Nov 2025 · Inizio alla Steve Jobs Academy</p>
-        <h3 class="font-display text-xl text-white mb-2">Backend, database e type safety</h3>
-        <p class="text-sm text-white/80 mb-3">Sono passato al lato server: API REST su Node.js, dati relazionali modellati in PostgreSQL e TypeScript per un codice più sicuro. Ho imparato Git per collaborare davvero in team.</p>
-        <div class="flex gap-2 flex-wrap">
-          <span class="text-xs px-3 py-1 rounded-full border border-white/20 text-white/80">Node.js</span>
-          <span class="text-xs px-3 py-1 rounded-full border border-white/20 text-white/80">TypeScript</span>
-          <span class="text-xs px-3 py-1 rounded-full border border-white/20 text-white/80">PostgreSQL</span>
-          <span class="text-xs px-3 py-1 rounded-full border border-white/20 text-white/80">REST API</span>
-          <span class="text-xs px-3 py-1 rounded-full border border-white/20 text-white/80">Git</span>
-        </div>
+      <li class="step">
+        <time>Nov 2025 · Inizio alla Steve Jobs Academy</time>
+        <h3>Backend, database e type safety</h3>
+        <p>Sono passato al lato server: API REST su Node.js, dati relazionali modellati in PostgreSQL e TypeScript per un codice più sicuro. Ho imparato Git per collaborare davvero in team.</p>
+        <ul class="tags"><li>Node.js</li><li>TypeScript</li><li>PostgreSQL</li><li>REST API</li><li>Git</li></ul>
       </li>
-
-      <li class="mb-12 ms-8" data-reveal>
-        <span class="absolute w-3.5 h-3.5 rounded-full -start-[7px] mt-1.5 bg-tropical dark:bg-white ring-4 ring-[#f0eef4] dark:ring-black"></span>
-        <p class="text-xs uppercase tracking-widest text-grey mb-1">Mag 2026 · Hanging Around</p>
-        <h3 class="font-display text-xl text-white mb-2">Il mio primo prodotto reale</h3>
-        <p class="text-sm text-white/80 mb-3">Una piattaforma social di eventi costruita da cima a fondo: una web app (PWA) e un client React Native su un backend Nest.js + Prisma, in produzione su Render dietro Cloudflare. Qui tutti i pezzi sono andati al loro posto.</p>
-        <div class="flex gap-2 flex-wrap">
-          <span class="text-xs px-3 py-1 rounded-full border border-white/20 text-white/80">Nest.js</span>
-          <span class="text-xs px-3 py-1 rounded-full border border-white/20 text-white/80">TypeScript</span>
-          <span class="text-xs px-3 py-1 rounded-full border border-white/20 text-white/80">Prisma</span>
-          <span class="text-xs px-3 py-1 rounded-full border border-white/20 text-white/80">PostgreSQL</span>
-          <span class="text-xs px-3 py-1 rounded-full border border-white/20 text-white/80">PWA</span>
-          <span class="text-xs px-3 py-1 rounded-full border border-white/20 text-white/80">React Native</span>
-          <span class="text-xs px-3 py-1 rounded-full border border-white/20 text-white/80">Render</span>
-        </div>
-        <a href="progetti/hanging-around.html" class="inline-flex items-center gap-1 text-sm font-medium mt-3 text-[#7c3aed] dark:text-[#c4b5fd] hover:opacity-80 transition">
-          Leggi il case study
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-        </a>
+      <li class="step">
+        <time>Mag 2026 · Hanging Around</time>
+        <h3>Il mio primo prodotto reale</h3>
+        <p>Una piattaforma social di eventi costruita da cima a fondo: una web app (PWA) e un client React Native su un backend Nest.js + Prisma, in produzione su Render dietro Cloudflare. Qui tutti i pezzi sono andati al loro posto.</p>
+        <ul class="tags"><li>Nest.js</li><li>TypeScript</li><li>Prisma</li><li>PostgreSQL</li><li>PWA</li><li>React Native</li><li>Render</li></ul>
+        <a href="progetti/hanging-around.html" class="text-link">Leggi il case study <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
       </li>
-
-      <li class="mb-12 ms-8" data-reveal>
-        <span class="absolute w-3.5 h-3.5 rounded-full -start-[7px] mt-1.5 bg-tropical dark:bg-white ring-4 ring-[#f0eef4] dark:ring-black"></span>
-        <p class="text-xs uppercase tracking-widest text-grey mb-1">Set 2026 · Bellavia Egadi Charter</p>
-        <h3 class="font-display text-xl text-white mb-2">Un sito per un cliente reale</h3>
-        <p class="text-sm text-white/80 mb-3">Un sito turistico multilingue in React e TypeScript per un'attività locale di charter: prerendering statico per la SEO, sette lingue, deploy containerizzato con Nginx e Caddy.</p>
-        <div class="flex gap-2 flex-wrap">
-          <span class="text-xs px-3 py-1 rounded-full border border-white/20 text-white/80">React</span>
-          <span class="text-xs px-3 py-1 rounded-full border border-white/20 text-white/80">TypeScript</span>
-          <span class="text-xs px-3 py-1 rounded-full border border-white/20 text-white/80">Vite</span>
-          <span class="text-xs px-3 py-1 rounded-full border border-white/20 text-white/80">Docker</span>
-        </div>
-        <a href="progetti/egadicharter.html" class="inline-flex items-center gap-1 text-sm font-medium mt-3 text-[#7c3aed] dark:text-[#c4b5fd] hover:opacity-80 transition">
-          Leggi il case study
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-        </a>
+      <li class="step">
+        <time>Set 2026 · Bellavia Egadi Charter</time>
+        <h3>Un sito per un cliente reale</h3>
+        <p>Un sito turistico multilingue in React e TypeScript per un'attività locale di charter: prerendering statico per la SEO, sette lingue, deploy containerizzato con Nginx e Caddy.</p>
+        <ul class="tags"><li>React</li><li>TypeScript</li><li>Vite</li><li>Docker</li></ul>
+        <a href="progetti/egadicharter.html" class="text-link">Leggi il case study <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
       </li>
-
-      <li class="ms-8" data-reveal>
-        <span class="absolute w-3.5 h-3.5 rounded-full -start-[7px] mt-1.5 bg-tropical dark:bg-white ring-4 ring-[#f0eef4] dark:ring-black"></span>
-        <p class="text-xs uppercase tracking-widest text-grey mb-1">Oggi · Cosa sto esplorando</p>
-        <h3 class="font-display text-xl text-white mb-2">Allargo la cassetta degli attrezzi</h3>
-        <p class="text-sm text-white/80 mb-3">Mi sto allargando nell'ecosistema — React moderno con Next.js, app a componenti con Angular, e Python — con esercizi e piccoli progetti.</p>
-        <div class="flex gap-2 flex-wrap">
-          <span class="text-xs px-3 py-1 rounded-full border border-white/20 text-white/80">React</span>
-          <span class="text-xs px-3 py-1 rounded-full border border-white/20 text-white/80">Next.js</span>
-          <span class="text-xs px-3 py-1 rounded-full border border-white/20 text-white/80">Angular</span>
-          <span class="text-xs px-3 py-1 rounded-full border border-white/20 text-white/80">Python</span>
-          <span class="text-xs px-3 py-1 rounded-full border border-white/20 text-white/80">TypeScript</span>
-        </div>
+      <li class="step">
+        <time>Oggi · Cosa sto esplorando</time>
+        <h3>Allargo la cassetta degli attrezzi</h3>
+        <p>Mi sto allargando nell'ecosistema: React moderno con Next.js, app a componenti con Angular e Python, con esercizi e piccoli progetti.</p>
+        <ul class="tags"><li>React</li><li>Next.js</li><li>Angular</li><li>Python</li><li>TypeScript</li></ul>
       </li>
-
     </ol>
   </section>
+  </main>
 
-
-  <!-- ════════════════════════════════════
-       CONTACT
-  ════════════════════════════════════ -->
-  <section id="contact" class="max-w-5xl mx-auto px-6 py-20">
-
-    <div class="divider mb-12">
-      <h2 class="font-display text-2xl md:text-3xl whitespace-nowrap text-white">Contattami</h2>
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
-
-      <!-- Form -->
-      <div class="bg-white rounded-2xl p-6 md:p-8 shadow-md">
-        <p class="font-display text-xl md:text-2xl mb-1 text-tropical">Scrivimi un messaggio.</p>
-        <p class="text-sm mb-6" style="color:#5a5a6a;">Ti risponderò il prima possibile.</p>
-
-        <form action="https://formspree.io/f/xaqplvga" method="POST" class="flex flex-col gap-4">
-          <input type="hidden" name="_language" value="it"/>
-          <div>
-            <label class="block text-xs font-medium uppercase tracking-wider mb-1 text-grey" for="name">Nome</label>
-            <input id="name" name="name" type="text" placeholder="Il tuo nome" required class="form-input"/>
-          </div>
-          <div>
-            <label class="block text-xs font-medium uppercase tracking-wider mb-1 text-grey" for="email">Email</label>
-            <input id="email" name="email" type="email" placeholder="tua@email.com" required class="form-input"/>
-          </div>
-          <div>
-            <label class="block text-xs font-medium uppercase tracking-wider mb-1 text-grey" for="message">Messaggio</label>
-            <textarea id="message" name="message" rows="4" placeholder="Raccontami del tuo progetto…"
-                      required class="form-input resize-none"></textarea>
-          </div>
-          <button type="submit"
-                  class="flex items-center gap-2 self-start text-white text-sm font-medium px-6 py-3 rounded-full hover:opacity-90 transition"
-                  style="background-color:#36213E;color:#fff;">
-            Invia messaggio
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path d="M22 2 11 13"/><path d="M22 2 15 22 11 13 2 9l20-7z"/>
-            </svg>
-          </button>
-        </form>
+  <!-- ════════ CONTACT ════════ -->
+  <section id="contact" class="contact">
+    <img src="assets/foto/saline-canale-1920.webp"
+         srcset="assets/foto/saline-canale-1280.webp 1280w, assets/foto/saline-canale-1920.webp 1920w, assets/foto/saline-canale-2560.webp 2560w" sizes="100vw"
+         alt="" loading="lazy">
+    <div class="section">
+      <div>
+        <h2 class="section-title reveal">Contattami</h2>
+        <p class="contact-lead">Un progetto, una collaborazione o anche solo un consiglio su un obiettivo: scrivimi e ti rispondo il prima possibile.</p>
+        <div class="channels">
+          <a href="mailto:santoro.claudio00cs@gmail.com"><span class="mono">Email</span><span>santoro.claudio00cs@gmail.com</span></a>
+          <a href="https://github.com/Claudio-Santoro" target="_blank" rel="noopener noreferrer"><span class="mono">GitHub</span><span>github.com/Claudio-Santoro</span></a>
+          <a href="https://www.linkedin.com/in/claudio-santoro-5b39a5262/" target="_blank" rel="noopener noreferrer"><span class="mono">LinkedIn</span><span>linkedin.com/in/Claudio-Santoro</span></a>
+          <div><span class="mono">Dove sono</span><span>Trapani, Sicilia · 38.0° N · 12.5° E</span></div>
+        </div>
       </div>
 
-      <!-- Info cards -->
-      <div class="flex flex-col gap-4">
-
-        <!-- Email -->
-        <div class="card-hover bg-white rounded-2xl p-5 shadow-md flex items-center gap-4">
-          <span class="w-10 h-10 rounded-full flex items-center justify-center shrink-0"
-                style="background-color:rgba(54,33,62,0.08);">
-            <svg class="w-5 h-5 text-tropical" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
-              <polyline points="22,6 12,13 2,6"/>
-            </svg>
-          </span>
-          <div class="min-w-0">
-            <p class="text-xs uppercase tracking-widest mb-0.5 text-grey">Email</p>
-            <a href="mailto:santoro.claudio00cs@gmail.com" class="text-sm font-medium contact-link">
-              santoro.claudio00cs@gmail.com
-            </a>
-          </div>
-        </div>
-
-        <!-- GitHub -->
-        <div class="card-hover bg-white rounded-2xl p-5 shadow-md flex items-center gap-4">
-          <span class="w-10 h-10 rounded-full flex items-center justify-center shrink-0"
-                style="background-color:rgba(54,33,62,0.08);">
-            <svg class="w-5 h-5 text-tropical" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/>
-            </svg>
-          </span>
-          <div>
-            <p class="text-xs uppercase tracking-widest mb-0.5 text-grey">GitHub</p>
-            <a href="https://github.com/Claudio-Santoro/My-portfolio" target="_blank" rel="noopener noreferrer"
-               class="text-sm font-medium contact-link">
-              github.com/Claudio-Santoro
-            </a>
-          </div>
-        </div>
-
-        <!-- LinkedIn -->
-        <div class="card-hover bg-white rounded-2xl p-5 shadow-md flex items-center gap-4">
-          <span class="w-10 h-10 rounded-full flex items-center justify-center shrink-0"
-                style="background-color:rgba(54,33,62,0.08);">
-            <svg class="w-5 h-5 text-tropical" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2z"/>
-              <circle cx="4" cy="4" r="2"/>
-            </svg>
-          </span>
-          <div>
-            <p class="text-xs uppercase tracking-widest mb-0.5 text-grey">LinkedIn</p>
-            <a href="https://www.linkedin.com/in/claudio-santoro-5b39a5262/" target="_blank" rel="noopener noreferrer"
-               class="text-sm font-medium contact-link">
-              linkedin.com/in/Claudio-Santoro
-            </a>
-          </div>
-        </div>
-
-        <!-- Location -->
-        <div class="card-hover bg-white rounded-2xl p-5 shadow-md flex items-center gap-4">
-          <span class="w-10 h-10 rounded-full flex items-center justify-center shrink-0"
-                style="background-color:rgba(54,33,62,0.08);">
-            <svg class="w-5 h-5 text-tropical" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
-              <circle cx="12" cy="9" r="2.5"/>
-            </svg>
-          </span>
-          <div>
-            <p class="text-xs uppercase tracking-widest mb-0.5 text-grey">Dove sono</p>
-            <p class="text-sm font-medium text-tropical">Trapani, Sicilia 🇮🇹</p>
-          </div>
-        </div>
-
-      </div>
+      <form class="form" action="https://formspree.io/f/xaqplvga" method="POST">
+        <input type="hidden" name="_language" value="it"/>
+        <div><label for="name">Nome</label><input id="name" name="name" type="text" placeholder="Il tuo nome" autocomplete="name" required></div>
+        <div><label for="email">Email</label><input id="email" name="email" type="email" placeholder="tua@email.com" autocomplete="email" required></div>
+        <div><label for="message">Messaggio</label><textarea id="message" name="message" rows="4" placeholder="Raccontami del tuo progetto…" required></textarea></div>
+        <button type="submit" class="btn btn-solid">
+          Invia messaggio
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22 11 13 2 9l20-7z"/></svg>
+        </button>
+      </form>
     </div>
   </section>
 
-
-  <!-- ════════════════════════════════════
-       FOOTER
-  ════════════════════════════════════ -->
-  <footer class="text-center py-8 text-xs border-t border-white/10 text-white/60">
-    © 2026 Claudio Santoro — Tutti i diritti riservati
+  <footer class="footer">
+    <span>© 2026 Claudio Santoro. Codice e fotografie.</span>
+    <span class="mono">Scattato a Trapani e Varsavia</span>
   </footer>
 
-
-  <!-- ════════════════════════════════════
-       MOBILE NAV SCRIPT
-  ════════════════════════════════════ -->
-  <script>
-    const hamburger = document.getElementById('hamburger');
-    const navMenu   = document.getElementById('nav-menu');
-    const bar1      = document.getElementById('bar1');
-    const bar2      = document.getElementById('bar2');
-    const bar3      = document.getElementById('bar3');
-
-    function openMenu() {
-      navMenu.classList.add('open');
-      bar1.style.transform = 'translateY(8px) rotate(45deg)';
-      bar2.style.opacity   = '0';
-      bar3.style.transform = 'translateY(-8px) rotate(-45deg)';
-    }
-
-    function closeMenu() {
-      navMenu.classList.remove('open');
-      bar1.style.transform = '';
-      bar2.style.opacity   = '1';
-      bar3.style.transform = '';
-    }
-
-    hamburger.addEventListener('click', () => {
-      navMenu.classList.contains('open') ? closeMenu() : openMenu();
-    });
-
-    // Theme toggle
-    function toggleTheme() {
-      const dark = document.documentElement.classList.toggle('dark');
-      localStorage.theme = dark ? 'dark' : 'light';
-    }
-
-    // Reveal-on-scroll (native IntersectionObserver, no libraries)
-    const io = new IntersectionObserver((entries) => {
-      for (const e of entries) if (e.isIntersecting) {
-        e.target.classList.add('in-view');
-        io.unobserve(e.target);
-      }
-    }, { threshold: 0.12 });
-    document.querySelectorAll('[data-reveal]').forEach(el => io.observe(el));
-  </script>
-
+  <script src="site.js" defer></script>
 </body>
-</html>
+</html>

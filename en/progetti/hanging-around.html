@@ -10,7 +10,7 @@
   </script>
 
   <!-- SEO -->
-  <meta name="description" content="Hanging Around — a social events platform connecting people around shared hobbies in Sicily. Web app (PWA) and React Native client on a Nest.js + Prisma + PostgreSQL backend, live on Render behind Cloudflare. Case study by Claudio Santoro.">
+  <meta name="description" content="Social events platform in Sicily: PWA and React Native app on Nest.js, Prisma and PostgreSQL. Case study by Claudio Santoro.">
   <meta name="author" content="Claudio Santoro">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://claudiosantoro.dev/en/progetti/hanging-around.html">
@@ -97,6 +97,44 @@
       border:1px solid rgba(128,128,128,.25);
     }
   </style>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "CreativeWork",
+      "name": "Hanging Around",
+      "url": "https://claudiosantoro.dev/en/progetti/hanging-around.html",
+      "description": "Social events platform in Sicily: PWA and React Native app on Nest.js, Prisma and PostgreSQL. Case study by Claudio Santoro.",
+      "image": "https://claudiosantoro.dev/assets/logonuovo.png",
+      "inLanguage": "en",
+      "author": {
+        "@type": "Person",
+        "@id": "https://claudiosantoro.dev/#person",
+        "name": "Claudio Santoro",
+        "url": "https://claudiosantoro.dev/"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Claudio Santoro",
+          "item": "https://claudiosantoro.dev/en/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Hanging Around",
+          "item": "https://claudiosantoro.dev/en/progetti/hanging-around.html"
+        }
+      ]
+    }
+  ]
+}
+  </script>
 </head>
 
 <body class="min-h-screen font-sans">
@@ -174,16 +212,16 @@
 
     <!-- Screenshot gallery -->
     <div class="fade-up delay-4 gallery">
-      <img src="../../assets/hanging-around/landing.webp" alt="Hanging Around — landing page on mobile" class="gallery-item" loading="lazy"/>
-      <img src="../../assets/hanging-around/homepage.webp" alt="Hanging Around — home after login on mobile" class="gallery-item" loading="lazy"/>
-      <img src="../../assets/hanging-around/esplora.webp" alt="Hanging Around — explore events with search, filters and map on mobile" class="gallery-item" loading="lazy"/>
-      <img src="../../assets/hanging-around/evento.webp" alt="Hanging Around — event detail page on mobile" class="gallery-item" loading="lazy"/>
-      <img src="../../assets/hanging-around/crea.webp" alt="Hanging Around — create-event editor on mobile" class="gallery-item" loading="lazy"/>
-      <img src="../../assets/hanging-around/eventi.webp" alt="Hanging Around — your events dashboard on mobile" class="gallery-item" loading="lazy"/>
-      <img src="../../assets/hanging-around/profilo.webp" alt="Hanging Around — edit profile on mobile" class="gallery-item" loading="lazy"/>
-      <img src="../../assets/hanging-around/notifiche.webp" alt="Hanging Around — notifications and push settings on mobile" class="gallery-item" loading="lazy"/>
-      <img src="../../assets/hanging-around/badge.webp" alt="Hanging Around — badge catalogue on mobile" class="gallery-item" loading="lazy"/>
-      <img src="../../assets/hanging-around/presenze.webp" alt="Hanging Around — organiser attendance and live QR on mobile" class="gallery-item" loading="lazy"/>
+      <img src="../../assets/hanging-around/landing.webp" alt="Hanging Around — landing page on mobile" class="gallery-item" loading="lazy" width="780" height="1688"/>
+      <img src="../../assets/hanging-around/homepage.webp" alt="Hanging Around — home after login on mobile" class="gallery-item" loading="lazy" width="780" height="1688"/>
+      <img src="../../assets/hanging-around/esplora.webp" alt="Hanging Around — explore events with search, filters and map on mobile" class="gallery-item" loading="lazy" width="780" height="1688"/>
+      <img src="../../assets/hanging-around/evento.webp" alt="Hanging Around — event detail page on mobile" class="gallery-item" loading="lazy" width="780" height="1688"/>
+      <img src="../../assets/hanging-around/crea.webp" alt="Hanging Around — create-event editor on mobile" class="gallery-item" loading="lazy" width="780" height="1688"/>
+      <img src="../../assets/hanging-around/eventi.webp" alt="Hanging Around — your events dashboard on mobile" class="gallery-item" loading="lazy" width="780" height="1688"/>
+      <img src="../../assets/hanging-around/profilo.webp" alt="Hanging Around — edit profile on mobile" class="gallery-item" loading="lazy" width="780" height="1688"/>
+      <img src="../../assets/hanging-around/notifiche.webp" alt="Hanging Around — notifications and push settings on mobile" class="gallery-item" loading="lazy" width="780" height="1688"/>
+      <img src="../../assets/hanging-around/badge.webp" alt="Hanging Around — badge catalogue on mobile" class="gallery-item" loading="lazy" width="780" height="1688"/>
+      <img src="../../assets/hanging-around/presenze.webp" alt="Hanging Around — organiser attendance and live QR on mobile" class="gallery-item" loading="lazy" width="780" height="1688"/>
     </div>
     <p class="text-center text-xs mt-2 text-white/50">Mobile view of hanging-around.com — landing and private areas</p>
   </header>
@@ -441,6 +479,7 @@
 
   <footer class="text-center py-8 text-xs border-t border-white/10 text-white/60">
     © 2026 Claudio Santoro — <a href="../index.html" class="underline hover:text-white">Back to portfolio</a>
+    <p class="mt-2">More case studies: <a href="egadicharter.html" class="underline hover:text-white">Bellavia Egadi Charter</a> · <a href="leo-appartamenti.html" class="underline hover:text-white">Leo Appartamenti</a></p>
   </footer>
 
   <!-- Reveal-on-scroll (native IntersectionObserver, no libraries) -->

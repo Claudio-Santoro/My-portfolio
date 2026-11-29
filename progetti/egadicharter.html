@@ -10,7 +10,7 @@
   </script>
 
   <!-- SEO -->
-  <meta name="description" content="Bellavia Egadi Charter — sito vetrina multilingue per escursioni in gommone alle Isole Egadi. React + TypeScript, Vite, prerendering in fase di build, Docker. Case study di Claudio Santoro.">
+  <meta name="description" content="Sito multilingue per escursioni in gommone alle Isole Egadi: React, TypeScript, Vite, prerendering e Docker. Case study di Claudio Santoro.">
   <meta name="author" content="Claudio Santoro">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://claudiosantoro.dev/progetti/egadicharter.html">
@@ -98,6 +98,44 @@
     }
     .gallery-item.wide{height:clamp(200px,42vh,420px);border-radius:1rem}
   </style>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "CreativeWork",
+      "name": "Bellavia Egadi Charter",
+      "url": "https://claudiosantoro.dev/progetti/egadicharter.html",
+      "description": "Sito multilingue per escursioni in gommone alle Isole Egadi: React, TypeScript, Vite, prerendering e Docker. Case study di Claudio Santoro.",
+      "image": "https://claudiosantoro.dev/assets/egadicharter/home-desktop.webp",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://claudiosantoro.dev/#person",
+        "name": "Claudio Santoro",
+        "url": "https://claudiosantoro.dev/"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Claudio Santoro",
+          "item": "https://claudiosantoro.dev/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Bellavia Egadi Charter",
+          "item": "https://claudiosantoro.dev/progetti/egadicharter.html"
+        }
+      ]
+    }
+  ]
+}
+  </script>
 </head>
 
 <body class="min-h-screen font-sans">
@@ -168,17 +206,17 @@
 
     <!-- Screenshot gallery: mobile -->
     <div class="fade-up delay-4 gallery">
-      <img src="../assets/egadicharter/home-mobile.webp" alt="Bellavia Egadi Charter — home page da mobile" class="gallery-item" loading="lazy"/>
-      <img src="../assets/egadicharter/tour-mobile.webp" alt="Bellavia Egadi Charter — dettaglio escursione con barra di prenotazione fissa da mobile" class="gallery-item" loading="lazy"/>
-      <img src="../assets/egadicharter/contatti-mobile.webp" alt="Bellavia Egadi Charter — modulo contatti da mobile" class="gallery-item" loading="lazy"/>
+      <img src="../assets/egadicharter/home-mobile.webp" alt="Bellavia Egadi Charter — home page da mobile" class="gallery-item" loading="lazy" width="780" height="1688"/>
+      <img src="../assets/egadicharter/tour-mobile.webp" alt="Bellavia Egadi Charter — dettaglio escursione con barra di prenotazione fissa da mobile" class="gallery-item" loading="lazy" width="780" height="1688"/>
+      <img src="../assets/egadicharter/contatti-mobile.webp" alt="Bellavia Egadi Charter — modulo contatti da mobile" class="gallery-item" loading="lazy" width="780" height="1688"/>
     </div>
     <p class="text-center text-xs mt-2 mb-8 text-white/50">Anteprima mobile</p>
 
     <!-- Screenshot gallery: desktop -->
     <div class="fade-up delay-4 gallery">
-      <img src="../assets/egadicharter/home-desktop.webp" alt="Bellavia Egadi Charter — home page da desktop" class="gallery-item wide" loading="lazy"/>
-      <img src="../assets/egadicharter/tour-desktop.webp" alt="Bellavia Egadi Charter — dettaglio escursione da desktop" class="gallery-item wide" loading="lazy"/>
-      <img src="../assets/egadicharter/contatti-desktop.webp" alt="Bellavia Egadi Charter — pagina contatti da desktop" class="gallery-item wide" loading="lazy"/>
+      <img src="../assets/egadicharter/home-desktop.webp" alt="Bellavia Egadi Charter — home page da desktop" class="gallery-item wide" loading="lazy" width="1440" height="900"/>
+      <img src="../assets/egadicharter/tour-desktop.webp" alt="Bellavia Egadi Charter — dettaglio escursione da desktop" class="gallery-item wide" loading="lazy" width="1440" height="900"/>
+      <img src="../assets/egadicharter/contatti-desktop.webp" alt="Bellavia Egadi Charter — pagina contatti da desktop" class="gallery-item wide" loading="lazy" width="1440" height="900"/>
     </div>
     <p class="text-center text-xs mt-2 text-white/50">Anteprima desktop</p>
   </header>
@@ -368,6 +406,7 @@
 
   <footer class="text-center py-8 text-xs border-t border-white/10 text-white/60">
     © 2026 Claudio Santoro — <a href="../index.html" class="underline hover:text-white">Torna al portfolio</a>
+    <p class="mt-2">Altri case study: <a href="hanging-around.html" class="underline hover:text-white">Hanging Around</a> · <a href="leo-appartamenti.html" class="underline hover:text-white">Leo Appartamenti</a></p>
   </footer>
 
   <!-- Reveal-on-scroll (native IntersectionObserver, no libraries) -->

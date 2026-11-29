@@ -10,7 +10,7 @@
   </script>
 
   <!-- SEO -->
-  <meta name="description" content="Leo Appartamenti — website for three holiday apartments in Erice: Astro, Three.js, Cloudflare Workers, iCal availability and enquiries by email. Case study by Claudio Santoro.">
+  <meta name="description" content="Website for three holiday apartments in Erice: Astro, Three.js, Cloudflare Workers and iCal availability. Case study by Claudio Santoro.">
   <meta name="author" content="Claudio Santoro">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://claudiosantoro.dev/en/progetti/leo-appartamenti.html">
@@ -98,6 +98,44 @@
     }
     .gallery-item.wide{height:clamp(200px,42vh,420px);border-radius:1rem}
   </style>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "CreativeWork",
+      "name": "Leo Appartamenti",
+      "url": "https://claudiosantoro.dev/en/progetti/leo-appartamenti.html",
+      "description": "Website for three holiday apartments in Erice: Astro, Three.js, Cloudflare Workers and iCal availability. Case study by Claudio Santoro.",
+      "image": "https://claudiosantoro.dev/assets/leo/home-giorno-desktop.webp",
+      "inLanguage": "en",
+      "author": {
+        "@type": "Person",
+        "@id": "https://claudiosantoro.dev/#person",
+        "name": "Claudio Santoro",
+        "url": "https://claudiosantoro.dev/"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Claudio Santoro",
+          "item": "https://claudiosantoro.dev/en/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Leo Appartamenti",
+          "item": "https://claudiosantoro.dev/en/progetti/leo-appartamenti.html"
+        }
+      ]
+    }
+  ]
+}
+  </script>
 </head>
 
 <body class="min-h-screen font-sans">
@@ -169,18 +207,18 @@
     </div>
 
     <div class="fade-up delay-4 gallery">
-      <img src="../../assets/leo/home-giorno-mobile.webp" alt="Leo Appartamenti — home page by day" class="gallery-item" loading="lazy"/>
-      <img src="../../assets/leo/home-notte-mobile.webp" alt="Leo Appartamenti — home page by night" class="gallery-item" loading="lazy"/>
-      <img src="../../assets/leo/venere-mobile.webp" alt="Leo Appartamenti — Venere apartment page" class="gallery-item" loading="lazy"/>
-      <img src="../../assets/leo/disponibilita-mobile.webp" alt="Leo Appartamenti — availability calendar" class="gallery-item" loading="lazy"/>
+      <img src="../../assets/leo/home-giorno-mobile.webp" alt="Leo Appartamenti — home page by day" class="gallery-item" loading="lazy" width="780" height="1688"/>
+      <img src="../../assets/leo/home-notte-mobile.webp" alt="Leo Appartamenti — home page by night" class="gallery-item" loading="lazy" width="780" height="1688"/>
+      <img src="../../assets/leo/venere-mobile.webp" alt="Leo Appartamenti — Venere apartment page" class="gallery-item" loading="lazy" width="780" height="1688"/>
+      <img src="../../assets/leo/disponibilita-mobile.webp" alt="Leo Appartamenti — availability calendar" class="gallery-item" loading="lazy" width="780" height="1688"/>
     </div>
     <p class="text-center text-xs mt-2 mb-8 text-white/50">Mobile preview: day, night, apartment and availability</p>
 
     <div class="fade-up delay-4 gallery">
-      <img src="../../assets/leo/home-giorno-desktop.webp" alt="Leo Appartamenti — home page by day" class="gallery-item wide" loading="lazy"/>
-      <img src="../../assets/leo/home-notte-desktop.webp" alt="Leo Appartamenti — home page by night" class="gallery-item wide" loading="lazy"/>
-      <img src="../../assets/leo/venere-desktop.webp" alt="Leo Appartamenti — Venere apartment page" class="gallery-item wide" loading="lazy"/>
-      <img src="../../assets/leo/disponibilita-desktop.webp" alt="Leo Appartamenti — availability calendar" class="gallery-item wide" loading="lazy"/>
+      <img src="../../assets/leo/home-giorno-desktop.webp" alt="Leo Appartamenti — home page by day" class="gallery-item wide" loading="lazy" width="1440" height="900"/>
+      <img src="../../assets/leo/home-notte-desktop.webp" alt="Leo Appartamenti — home page by night" class="gallery-item wide" loading="lazy" width="1440" height="900"/>
+      <img src="../../assets/leo/venere-desktop.webp" alt="Leo Appartamenti — Venere apartment page" class="gallery-item wide" loading="lazy" width="1440" height="900"/>
+      <img src="../../assets/leo/disponibilita-desktop.webp" alt="Leo Appartamenti — availability calendar" class="gallery-item wide" loading="lazy" width="1440" height="900"/>
     </div>
     <p class="text-center text-xs mt-2 text-white/50">Desktop preview: day, night, apartment and availability</p>
   </header>
@@ -358,6 +396,7 @@
 
   <footer class="text-center py-8 text-xs border-t border-white/10 text-white/60">
     © 2026 Claudio Santoro — <a href="../index.html" class="underline hover:text-white">Back to portfolio</a>
+    <p class="mt-2">More case studies: <a href="egadicharter.html" class="underline hover:text-white">Bellavia Egadi Charter</a> · <a href="hanging-around.html" class="underline hover:text-white">Hanging Around</a></p>
   </footer>
 
   <!-- Reveal-on-scroll (native IntersectionObserver, no libraries) -->

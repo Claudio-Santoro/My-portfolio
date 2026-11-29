@@ -417,6 +417,7 @@ html:not(.dark) .hud { color: #6FE3E8; }
   overflow: hidden;
 }
 .shot img { height: 100%; width: auto; aspect-ratio: 3 / 2; object-fit: cover; transition: transform .8s var(--ease-out), filter .5s; filter: saturate(.9); }
+.shot img.tall { aspect-ratio: 3 / 4; }
 .shot:hover img, .shot:focus-visible img { transform: scale(1.05); filter: saturate(1.1); }
 .shot .edge { position: absolute; left: .5rem; bottom: .4rem; font: .7rem var(--mono); color: #FF8A4C; opacity: .9; }
 .strip-nav { display: flex; gap: .5rem; justify-content: flex-end; margin-top: 1.25rem; }

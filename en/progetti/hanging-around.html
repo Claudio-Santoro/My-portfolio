@@ -168,6 +168,12 @@
       <a href="https://hanging-around.com" target="_blank" rel="noopener noreferrer" class="underline hover:opacity-80">hanging-around.com</a>.
     </p>
 
+    <div class="fade-up delay-2 bg-white/5 border border-white/10 rounded-2xl p-5 mb-8 max-w-2xl">
+      <p class="text-xs uppercase tracking-widest text-white/50 mb-2">My role</p>
+      <p class="text-white font-semibold mb-1">Team leader and full-stack developer · team of 3</p>
+      <p class="text-sm text-white/80">I led the team, built the whole PWA frontend and the React Native mobile app, wrote part of the Nest.js backend and contributed to the Python RAG assistant. The code lives in the team's repository.</p>
+    </div>
+
     <div class="fade-up delay-3 flex gap-2 flex-wrap mb-8">
       <span class="text-xs px-3 py-1 rounded-full border border-tropical/25 text-tropical/80 dark:border-white/25 dark:text-white/85">Nest.js</span>
       <span class="text-xs px-3 py-1 rounded-full border border-tropical/25 text-tropical/80 dark:border-white/25 dark:text-white/85">TypeScript</span>
@@ -189,7 +195,7 @@
         <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24">
           <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/>
         </svg>
-        View on GitHub
+        Team repository on GitHub
       </a>
       <a href="https://hanging-around.com" target="_blank" rel="noopener noreferrer"
          class="btn-ghost flex items-center gap-2 text-sm font-medium px-5 py-2.5 rounded-full">
@@ -216,10 +222,10 @@
     <p class="text-center text-xs mt-2 text-white/50">Mobile view of hanging-around.com — landing and private areas</p>
   </header>
 
-  <!-- ════════════ THE PROBLEM ════════════ -->
+  <!-- ════════════ CONTEXT ════════════ -->
   <section class="max-w-4xl mx-auto px-6 py-14" data-reveal>
     <div class="divider mb-8">
-      <h2 class="font-display text-2xl md:text-3xl whitespace-nowrap text-white">The Problem</h2>
+      <h2 class="font-display text-2xl md:text-3xl whitespace-nowrap text-white">Context</h2>
     </div>
     <div class="max-w-2xl space-y-4 text-white/85 leading-relaxed">
       <p>
@@ -233,15 +239,7 @@
         Existing social networks optimise for online engagement, not for actually meeting up.
         The need was a tool that starts from a shared interest and ends with people in the same room.
       </p>
-    </div>
-  </section>
-
-  <!-- ════════════ THE IDEA ════════════ -->
-  <section class="max-w-4xl mx-auto px-6 py-14" data-reveal>
-    <div class="divider mb-8">
-      <h2 class="font-display text-2xl md:text-3xl whitespace-nowrap text-white">The Idea</h2>
-    </div>
-    <div class="max-w-2xl space-y-4 text-white/85 leading-relaxed">
+      <h3 class="font-display text-xl text-white pt-2">The Idea</h3>
       <p>
         Hanging Around was born from a simple question: <em class="not-italic text-white">"what if joining
         an activity near you was as easy as liking a post?"</em> Instead of feeds, the app is organised
@@ -417,6 +415,29 @@
     </ul>
   </section>
 
+  <!-- ════════════ RESULTS ════════════ -->
+  <section class="max-w-4xl mx-auto px-6 py-14" data-reveal>
+    <div class="divider mb-8">
+      <h2 class="font-display text-2xl md:text-3xl whitespace-nowrap text-white">Results</h2>
+    </div>
+    <div class="grid sm:grid-cols-3 gap-4 max-w-3xl">
+      <div class="bg-white/5 border border-white/10 rounded-2xl p-5">
+        <p class="font-display text-2xl text-white mb-1">100 · 100 · 100</p>
+        <p class="text-sm text-white/80">Accessibility, best practices and SEO on Lighthouse mobile.</p>
+      </div>
+      <div class="bg-white/5 border border-white/10 rounded-2xl p-5">
+        <p class="font-display text-2xl text-white mb-1">330+</p>
+        <p class="text-sm text-white/80">Unit and integration tests with Jest on the Nest.js backend.</p>
+      </div>
+      <div class="bg-white/5 border border-white/10 rounded-2xl p-5">
+        <p class="font-display text-2xl text-white mb-1">220+</p>
+        <p class="text-sm text-white/80">End-to-end tests with Playwright on the web app.</p>
+      </div>
+    </div>
+    <p class="text-xs text-white/50 mt-2">Measured on 30 November 2026 on the live home page: Lighthouse 12, mobile, median of 3 runs. Tests counted in the team's repository.</p>
+    <!-- TODO: dati d'uso reali (utenti registrati, eventi creati, presenze verificate) da fornire -->
+  </section>
+
   <!-- ════════════ CHALLENGES ════════════ -->
   <section class="max-w-4xl mx-auto px-6 py-14" data-reveal>
     <div class="divider mb-8">
@@ -462,7 +483,7 @@
       <a href="https://hanging-around.com" target="_blank" rel="noopener noreferrer"
          class="btn-ghost text-sm font-medium px-6 py-3 rounded-full">Visit the live site</a>
       <a href="https://github.com/sebastian0x7b/HangingAround" target="_blank" rel="noopener noreferrer"
-         class="btn-ghost text-sm font-medium px-6 py-3 rounded-full">View on GitHub</a>
+         class="btn-ghost text-sm font-medium px-6 py-3 rounded-full">Team repository on GitHub</a>
       <a href="../#contact" class="btn-ghost text-sm font-medium px-6 py-3 rounded-full">Get in touch</a>
     </div>
   </section>

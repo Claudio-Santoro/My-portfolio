@@ -365,6 +365,7 @@ html:not(.dark) .hud { color: #6FE3E8; }
   font-variation-settings: 'wdth' 72; letter-spacing: -0.01em;
   margin-bottom: 1.1rem;
 }
+.project-role { font: 500 .8rem/1.4 var(--mono); color: var(--fg); margin: -.4rem 0 .9rem; }
 .project-title a { text-decoration: none; background: linear-gradient(var(--ember), var(--ember)) 0 100% / 0 3px no-repeat; transition: background-size .5s var(--ease-out); }
 .project-title a:hover { background-size: 100% 3px; }
 .project-text { color: var(--fg-2); max-width: 34rem; margin-bottom: 1.4rem; }

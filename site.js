@@ -27,6 +27,8 @@ const hud = {
   exif: hero.querySelector('.hud-exif'),
   count: hero.querySelector('.shutter-count'),
 };
+const shutterBtn = hero.querySelector('.shutter');
+const shutterLabel = shutterBtn.getAttribute('aria-label');
 let current = 0, busy = false, timer;
 
 const load = (img) => { if (img.dataset.srcset) { img.srcset = img.dataset.srcset; delete img.dataset.srcset; } };
@@ -37,6 +39,7 @@ function showHud(i) {
   hud.coords.textContent = d.coords;
   hud.exif.textContent = d.exif;
   hud.count.textContent = `${pad(i + 1)} / ${pad(frames.length)}`;
+  shutterBtn.setAttribute('aria-label', `${shutterLabel} (${hud.count.textContent})`); // the name must contain the visible count
 }
 
 function shoot(x = 50, y = 50) {
@@ -64,7 +67,7 @@ function autoplay() {
   clearInterval(timer);
   if (!reduced) timer = setInterval(() => { if (!document.hidden) shoot(); }, 7000);
 }
-hero.querySelector('.shutter').addEventListener('click', () => { shoot(); autoplay(); });
+shutterBtn.addEventListener('click', () => { shoot(); autoplay(); });
 showHud(0);
 load(frames[1]);
 autoplay();

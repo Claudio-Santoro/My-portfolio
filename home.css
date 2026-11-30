@@ -237,6 +237,21 @@ html:not(.dark) .hud { color: #6FE3E8; }
   animation: fadein 1s .45s var(--ease-out) both;
 }
 .hero-lead strong { color: #fff; font-weight: 600; }
+.hero-status {
+  display: inline-flex; align-items: center; gap: .5rem; margin-bottom: 1rem;
+  font: .78rem var(--mono); color: #ECEAF1;
+  padding: .35rem .75rem; border: 1px solid rgba(236, 234, 241, .25); border-radius: 999px;
+  background: rgba(10, 12, 22, .55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  animation: fadein 1s .3s var(--ease-out) both;
+}
+.hero-status .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--neon); box-shadow: 0 0 0 3px rgba(111, 227, 232, .25); }
+/* Role line inside the h1: same heading, reading size */
+.hero-role {
+  display: block; margin-top: .9rem;
+  font-size: clamp(1.15rem, 2.2vw, 1.9rem); font-weight: 600; line-height: 1.2; letter-spacing: 0;
+  font-variation-settings: 'wdth' 100;
+  animation: fadein 1s .35s var(--ease-out) both;
+}
 .hero-cta { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; animation: fadein 1s .6s var(--ease-out) both; }
 @keyframes fadein { from { opacity: 0; } }
 

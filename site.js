@@ -129,6 +129,10 @@ const io = new IntersectionObserver((entries) => entries.forEach(e => {
 }), { threshold: 0.2 });
 document.querySelectorAll('.reveal').forEach(el => io.observe(el.parentElement));
 
+/* ── Project visuals: screens fan out while on screen ── */
+const pio = new IntersectionObserver((entries) => entries.forEach(e => e.target.classList.toggle('in-view', e.intersectionRatio >= 0.99)), { threshold: 0.99 }); // 0.99, not 1: subpixel rounding can keep the ratio just under 1
+document.querySelectorAll('.project-visual').forEach(v => pio.observe(v));
+
 /* ── Film strip + lightbox ── */
 const strip = document.querySelector('.strip');
 document.querySelectorAll('[data-strip]').forEach(b => b.addEventListener('click', () => {

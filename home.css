@@ -335,14 +335,14 @@ html:not(.dark) .hud { color: #6FE3E8; }
 .fan img:nth-child(1) { transform: translate3d(-62%, 6%, -40px) rotate(-7deg); }
 .fan img:nth-child(3) { transform: translate3d(62%, 6%, -40px) rotate(7deg); }
 .fan img:nth-child(2) { transform: translateZ(30px); }
-.project-visual:hover .fan img:nth-child(1) { transform: translate3d(-92%, 2%, -40px) rotate(-11deg); }
-.project-visual:hover .fan img:nth-child(3) { transform: translate3d(92%, 2%, -40px) rotate(11deg); }
-.project-visual:hover .fan img:nth-child(2) { transform: translate3d(0, -4%, 60px); }
+.project-visual.in-view .fan img:nth-child(1) { transform: translate3d(-92%, 2%, -40px) rotate(-11deg); }
+.project-visual.in-view .fan img:nth-child(3) { transform: translate3d(92%, 2%, -40px) rotate(11deg); }
+.project-visual.in-view .fan img:nth-child(2) { transform: translate3d(0, -4%, 60px); }
 /* Egadi: desktop + phone */
 .duo .desk { width: 82%; left: 6%; top: 14%; border-radius: 6px; }
 .duo .phone { width: 22%; right: 6%; bottom: 8%; transform: translateZ(50px); }
-.project-visual:hover .duo .desk { transform: translate3d(-3%, -3%, 0); }
-.project-visual:hover .duo .phone { transform: translate3d(4%, -6%, 80px) rotate(3deg); }
+.project-visual.in-view .duo .desk { transform: translate3d(-3%, -3%, 0); }
+.project-visual.in-view .duo .phone { transform: translate3d(4%, -6%, 80px) rotate(3deg); }
 .project-logo { position: absolute; left: 0; top: 0; width: clamp(5rem, 22%, 7.5rem); height: auto; box-shadow: none !important; border-radius: 0 !important; z-index: 2; }
 
 .project-title {

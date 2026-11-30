@@ -130,7 +130,12 @@ const io = new IntersectionObserver((entries) => entries.forEach(e => {
 document.querySelectorAll('.reveal').forEach(el => io.observe(el.parentElement));
 
 /* ── Project visuals: screens fan out while on screen ── */
-const pio = new IntersectionObserver((entries) => entries.forEach(e => e.target.classList.toggle('in-view', e.intersectionRatio >= 0.99)), { threshold: 0.99 }); // 0.99, not 1: subpixel rounding can keep the ratio just under 1
+// Fully visible, or — when the card is taller than the viewport (landscape phone) — filling it.
+// 0.98, not 1: subpixel rounding, plus slack for the 1% threshold steps (works while card ≤ 2× viewport).
+const pio = new IntersectionObserver((entries) => entries.forEach(e => {
+  const fits = Math.min(e.boundingClientRect.height, e.rootBounds.height);
+  e.target.classList.toggle('in-view', e.isIntersecting && e.intersectionRect.height >= fits * 0.98);
+}), { threshold: Array.from({ length: 101 }, (_, i) => i / 100) });
 document.querySelectorAll('.project-visual').forEach(v => pio.observe(v));
 
 /* ── Film strip + lightbox ── */

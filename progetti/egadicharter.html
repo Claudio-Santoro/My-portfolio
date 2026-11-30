@@ -78,7 +78,7 @@
     }
     .gallery-item{
       scroll-snap-align:center;flex:0 0 auto;
-      height:clamp(340px,58vh,540px);width:auto;
+      height:clamp(340px,58vh,540px);width:auto;max-width:none; /* Tailwind's img{max-width:100%} would squash the fixed-height shots */
       border-radius:1.6rem;background:#000;
       box-shadow:0 20px 40px rgba(0,0,0,.35);
       border:1px solid rgba(128,128,128,.25);
@@ -131,14 +131,15 @@
   <!-- ════════════ NAV ════════════ -->
   <nav class="nav-bar fixed top-0 inset-x-0 z-50 border-b border-white/10">
     <div class="max-w-4xl mx-auto px-6 py-4 flex justify-between items-center">
-      <a href="../index.html" class="nav-link flex items-center gap-2 text-sm font-medium">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <a href="../" class="nav-link flex items-center gap-2 text-sm font-medium">
+        <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path d="M19 12H5M12 19l-7-7 7-7"/>
         </svg>
+        Portfolio
       </a>
       <div class="flex items-center gap-4">
         <span class="font-display text-lg name-accent">Claudio Santoro</span>
-        <a href="../en/progetti/egadicharter.html" class="nav-link text-sm font-medium" hreflang="en" lang="en" aria-label="English version">EN</a>
+        <a href="../en/progetti/egadicharter.html" class="nav-link text-sm font-medium" hreflang="en" lang="en">EN</a>
         <button onclick="toggleTheme()" class="theme-toggle" aria-label="Cambia tema chiaro/scuro">
           <svg class="sun w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <circle cx="12" cy="12" r="4"/>
@@ -173,10 +174,11 @@
       <span class="text-xs px-3 py-1 rounded-full border border-tropical/25 text-tropical/80 dark:border-white/25 dark:text-white/85">Vite</span>
       <span class="text-xs px-3 py-1 rounded-full border border-tropical/25 text-tropical/80 dark:border-white/25 dark:text-white/85">React Router</span>
       <span class="text-xs px-3 py-1 rounded-full border border-tropical/25 text-tropical/80 dark:border-white/25 dark:text-white/85">CSS Modules</span>
-      <span class="text-xs px-3 py-1 rounded-full border border-tropical/25 text-tropical/80 dark:border-white/25 dark:text-white/85">Prerendering SSR</span>
+      <span class="text-xs px-3 py-1 rounded-full border border-tropical/25 text-tropical/80 dark:border-white/25 dark:text-white/85">Prerendering (SSG)</span>
       <span class="text-xs px-3 py-1 rounded-full border border-tropical/25 text-tropical/80 dark:border-white/25 dark:text-white/85">Docker</span>
       <span class="text-xs px-3 py-1 rounded-full border border-tropical/25 text-tropical/80 dark:border-white/25 dark:text-white/85">Nginx</span>
       <span class="text-xs px-3 py-1 rounded-full border border-tropical/25 text-tropical/80 dark:border-white/25 dark:text-white/85">Caddy</span>
+      <span class="text-xs px-3 py-1 rounded-full border border-tropical/25 text-tropical/80 dark:border-white/25 dark:text-white/85">Cloudflare Pages</span>
       <span class="text-xs px-3 py-1 rounded-full border border-tropical/25 text-tropical/80 dark:border-white/25 dark:text-white/85">Open-Meteo API</span>
     </div>
 
@@ -189,7 +191,13 @@
         </svg>
         Vedi su GitHub
       </a>
-      <!-- ponytail: no "Live site" button until the production domain is up -->
+      <a href="https://egadicharter.pages.dev" target="_blank" rel="noopener noreferrer"
+         class="btn-ghost flex items-center gap-2 text-sm font-medium px-5 py-2.5 rounded-full">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/>
+        </svg>
+        Visita il sito live
+      </a>
     </div>
 
     <!-- Screenshot gallery: mobile -->
@@ -250,21 +258,22 @@
       Un'app <strong class="text-white font-semibold">React + TypeScript</strong> costruita con <strong class="text-white font-semibold">Vite</strong>.
       In fase di build ogni pagina viene renderizzata lato server in ogni lingua e salvata come
       <strong class="text-white font-semibold">HTML statico</strong>, poi idratata nel browser — la SEO di un sito statico con la
-      comodità di React. Il risultato è servito da <strong class="text-white font-semibold">Nginx</strong> in un container Docker
-      non-root, con <strong class="text-white font-semibold">Caddy</strong> davanti per l'HTTPS automatico.
+      comodità di React. Il sito è online su <strong class="text-white font-semibold">Cloudflare Pages</strong>; il repository include anche
+      il deploy in un container Docker con <strong class="text-white font-semibold">Nginx</strong> non-root e
+      <strong class="text-white font-semibold">Caddy</strong> davanti per l'HTTPS automatico.
     </p>
 
     <p class="text-xs uppercase tracking-widest text-white/50 mb-3">Pipeline di build — dai contenuti alla pagina nel browser</p>
     <div class="flow mb-4">
       <div class="flow-node">
         <div class="kind">Contenuti</div>
-        <div class="title">src/data + src/i18n</div>
+        <div class="title">Dati tipizzati + dizionari</div>
         <div class="desc">Prezzi, foto e contatti in file di dati tipizzati; testi in un dizionario per lingua.</div>
       </div>
       <div class="flow-arrow">→</div>
       <div class="flow-node">
         <div class="kind">Build</div>
-        <div class="title">Vite + SSR prerender</div>
+        <div class="title">Vite + prerendering (SSG)</div>
         <div class="desc">Ogni pagina × 7 lingue renderizzata in HTML con hreflang, canonical e dati strutturati.</div>
       </div>
       <div class="flow-arrow">→</div>
@@ -276,8 +285,8 @@
       <div class="flow-arrow">→</div>
       <div class="flow-node">
         <div class="kind">Hosting</div>
-        <div class="title">Nginx · Caddy</div>
-        <div class="desc">Immagine Docker multi-stage, Nginx come utente non-root, Caddy con TLS Let's Encrypt.</div>
+        <div class="title">Cloudflare Pages · Docker</div>
+        <div class="desc">Online su Cloudflare Pages. In alternativa: immagine Docker multi-stage, Nginx come utente non-root, Caddy con TLS Let's Encrypt.</div>
       </div>
     </div>
     <p class="text-sm text-white/60 max-w-2xl">
@@ -307,7 +316,7 @@
       <div class="bg-white rounded-2xl p-6 shadow-md">
         <h3 class="font-display text-xl text-tropical mb-2">CSS Modules + design tokens</h3>
         <p class="text-sm mb-2" style="color:#5a5a6a;"><strong class="text-tropical">Perché:</strong> stili isolati, senza runtime e senza un framework da imparare per chi metterà mano al codice dopo.</p>
-        <p class="text-sm mb-2" style="color:#5a5a6a;"><strong class="text-tropical">Come:</strong> un .module.css per componente, colori, font e spaziature globali come variabili CSS, font in self-hosting.</p>
+        <p class="text-sm mb-2" style="color:#5a5a6a;"><strong class="text-tropical">Come:</strong> un file CSS Module per componente, colori, font e spaziature globali come variabili CSS, font in self-hosting.</p>
         <p class="text-sm" style="color:#5a5a6a;"><strong class="text-tropical">Risultato:</strong> un bundle leggero e stili che non si mescolano mai tra componenti.</p>
       </div>
 
@@ -386,14 +395,15 @@
   <section class="max-w-4xl mx-auto px-6 py-16 text-center" data-reveal>
     <p class="font-display text-2xl md:text-3xl text-white mb-6">Vuoi vedere il codice?</p>
     <div class="flex gap-3 flex-wrap justify-center">
+      <a href="https://egadicharter.pages.dev" target="_blank" rel="noopener noreferrer" class="btn-ghost text-sm font-medium px-6 py-3 rounded-full">Visita il sito</a>
       <a href="https://github.com/Claudio-Santoro/egadicharter" target="_blank" rel="noopener noreferrer"
          class="btn-ghost text-sm font-medium px-6 py-3 rounded-full">Vedi su GitHub</a>
-      <a href="../index.html#contact" class="btn-ghost text-sm font-medium px-6 py-3 rounded-full">Contattami</a>
+      <a href="../#contact" class="btn-ghost text-sm font-medium px-6 py-3 rounded-full">Contattami</a>
     </div>
   </section>
 
   <footer class="text-center py-8 text-xs border-t border-white/10 text-white/60">
-    © 2026 Claudio Santoro — <a href="../index.html" class="underline hover:text-white">Torna al portfolio</a>
+    © 2026 Claudio Santoro — <a href="../" class="underline hover:text-white">Torna al portfolio</a>
     <p class="mt-2">Altri case study: <a href="hanging-around.html" class="underline hover:text-white">Hanging Around</a> · <a href="leo-appartamenti.html" class="underline hover:text-white">Leo Appartamenti</a></p>
   </footer>
 

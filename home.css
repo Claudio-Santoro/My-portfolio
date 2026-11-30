@@ -501,6 +501,11 @@ html:not(.dark) .hud { color: #6FE3E8; }
 
 .form { display: grid; gap: 1.1rem; background: rgba(18, 21, 36, .72); border: 1px solid rgba(236, 234, 241, .14); border-radius: 8px; padding: clamp(1.5rem, 3vw, 2.25rem); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .form label { display: block; font: .75rem var(--mono); color: #A3A8C0; margin-bottom: .35rem; }
+.form .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; } /* honeypot: bots fill it, Formspree drops the message */
+.form-status { min-height: 1.4em; font-size: .9rem; color: #A3A8C0; }
+.form-status.is-ok { color: #6FE3E8; }
+.form-status.is-err { color: #FF8A4C; }
+.form button:disabled { opacity: .6; cursor: progress; }
 .form input, .form textarea {
   width: 100%; font: 1rem var(--font); color: #ECEAF1;
   background: transparent; border: 0; border-bottom: 1px solid rgba(236, 234, 241, .3);

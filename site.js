@@ -162,3 +162,30 @@ box.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowRight') show(open + 1);
   if (e.key === 'ArrowLeft') show(open - 1);
 });
+
+/* ── Contact form: send with fetch and announce the result ── */
+// Without JS the form still posts straight to Formspree. The submit event only fires once native validation passes.
+const form = document.querySelector('.form');
+const formStatus = form.querySelector('.form-status');
+const formText = document.documentElement.lang === 'it'
+  ? { sending: 'Invio in corso…', ok: 'Messaggio inviato, grazie! Ti rispondo il prima possibile.', err: 'Invio non riuscito. Riprova tra poco o scrivimi a info@claudiosantoro.dev.' }
+  : { sending: 'Sending…', ok: 'Message sent, thank you! I’ll get back to you soon.', err: 'Sending failed. Try again shortly or email me at info@claudiosantoro.dev.' };
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = form.querySelector('button[type="submit"]');
+  btn.disabled = true;
+  formStatus.className = 'form-status';
+  formStatus.textContent = formText.sending;
+  try {
+    const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    form.reset();
+    formStatus.classList.add('is-ok');
+    formStatus.textContent = formText.ok;
+  } catch {
+    formStatus.classList.add('is-err');
+    formStatus.textContent = formText.err;
+  } finally {
+    btn.disabled = false;
+  }
+});

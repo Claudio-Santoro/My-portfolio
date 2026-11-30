@@ -78,7 +78,7 @@
     }
     .gallery-item{
       scroll-snap-align:center;flex:0 0 auto;
-      height:clamp(340px,58vh,540px);width:auto;
+      height:clamp(340px,58vh,540px);width:auto;max-width:none; /* Tailwind's img{max-width:100%} would squash the fixed-height shots */
       border-radius:1.6rem;background:#000;
       box-shadow:0 20px 40px rgba(0,0,0,.35);
       border:1px solid rgba(128,128,128,.25);
@@ -130,14 +130,15 @@
   <!-- ════════════ NAV ════════════ -->
   <nav class="nav-bar fixed top-0 inset-x-0 z-50 border-b border-white/10">
     <div class="max-w-4xl mx-auto px-6 py-4 flex justify-between items-center">
-      <a href="../index.html" class="nav-link flex items-center gap-2 text-sm font-medium">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <a href="../" class="nav-link flex items-center gap-2 text-sm font-medium">
+        <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path d="M19 12H5M12 19l-7-7 7-7"/>
         </svg>
+        Portfolio
       </a>
       <div class="flex items-center gap-4">
         <span class="font-display text-lg name-accent">Claudio Santoro</span>
-        <a href="../en/progetti/hanging-around.html" class="nav-link text-sm font-medium" hreflang="en" lang="en" aria-label="English version">EN</a>
+        <a href="../en/progetti/hanging-around.html" class="nav-link text-sm font-medium" hreflang="en" lang="en">EN</a>
         <button onclick="toggleTheme()" class="theme-toggle" aria-label="Cambia tema chiaro/scuro">
           <svg class="sun w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <circle cx="12" cy="12" r="4"/>
@@ -176,6 +177,7 @@
       <span class="text-xs px-3 py-1 rounded-full border border-tropical/25 text-tropical/80 dark:border-white/25 dark:text-white/85">PWA</span>
       <span class="text-xs px-3 py-1 rounded-full border border-tropical/25 text-tropical/80 dark:border-white/25 dark:text-white/85">React Native</span>
       <span class="text-xs px-3 py-1 rounded-full border border-tropical/25 text-tropical/80 dark:border-white/25 dark:text-white/85">Expo</span>
+      <span class="text-xs px-3 py-1 rounded-full border border-tropical/25 text-tropical/80 dark:border-white/25 dark:text-white/85">Python</span>
       <span class="text-xs px-3 py-1 rounded-full border border-tropical/25 text-tropical/80 dark:border-white/25 dark:text-white/85">Render</span>
       <span class="text-xs px-3 py-1 rounded-full border border-tropical/25 text-tropical/80 dark:border-white/25 dark:text-white/85">Cloudflare</span>
     </div>
@@ -353,9 +355,9 @@
 
       <div class="bg-white rounded-2xl p-6 shadow-md">
         <h3 class="font-display text-xl text-tropical mb-2">Web app (PWA) + Tailwind CSS</h3>
-        <p class="text-sm mb-2" style="color:#5a5a6a;"><strong class="text-tropical">Perché:</strong> il sito è la vetrina e deve essere veloce, indicizzabile e installabile — senza bisogno di un framework con build.</p>
+        <p class="text-sm mb-2" style="color:#5a5a6a;"><strong class="text-tropical">Perché:</strong> il sito è la vetrina e deve essere veloce, indicizzabile e installabile — senza un framework JavaScript da compilare.</p>
         <p class="text-sm mb-2" style="color:#5a5a6a;"><strong class="text-tropical">Come:</strong> moduli ES vanilla, Tailwind CSS v4, service worker per offline e notifiche push, immagini WebP ottimizzate, test con Playwright.</p>
-        <p class="text-sm" style="color:#5a5a6a;"><strong class="text-tropical">Risultato:</strong> un solo deploy, nessuna build lato client e un'esperienza da mobile vicina a quella di un'app nativa.</p>
+        <p class="text-sm" style="color:#5a5a6a;"><strong class="text-tropical">Risultato:</strong> un solo deploy, nessun bundler JavaScript (la build compila solo il CSS di Tailwind v4) e un'esperienza da mobile vicina a quella di un'app nativa.</p>
       </div>
 
       <div class="bg-white rounded-2xl p-6 shadow-md">
@@ -461,12 +463,12 @@
          class="btn-ghost text-sm font-medium px-6 py-3 rounded-full">Visita il sito live</a>
       <a href="https://github.com/sebastian0x7b/HangingAround" target="_blank" rel="noopener noreferrer"
          class="btn-ghost text-sm font-medium px-6 py-3 rounded-full">Vedi su GitHub</a>
-      <a href="../index.html#contact" class="btn-ghost text-sm font-medium px-6 py-3 rounded-full">Contattami</a>
+      <a href="../#contact" class="btn-ghost text-sm font-medium px-6 py-3 rounded-full">Contattami</a>
     </div>
   </section>
 
   <footer class="text-center py-8 text-xs border-t border-white/10 text-white/60">
-    © 2026 Claudio Santoro — <a href="../index.html" class="underline hover:text-white">Torna al portfolio</a>
+    © 2026 Claudio Santoro — <a href="../" class="underline hover:text-white">Torna al portfolio</a>
     <p class="mt-2">Altri case study: <a href="egadicharter.html" class="underline hover:text-white">Bellavia Egadi Charter</a> · <a href="leo-appartamenti.html" class="underline hover:text-white">Leo Appartamenti</a></p>
   </footer>
 

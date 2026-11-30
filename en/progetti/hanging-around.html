@@ -83,6 +83,8 @@
       box-shadow:0 20px 40px rgba(0,0,0,.35);
       border:1px solid rgba(128,128,128,.25);
     }
+    .gallery figure{flex:0 0 auto;scroll-snap-align:center;margin:0;text-align:center}
+    .gallery video{aspect-ratio:9/16}
   </style>
   <script type="application/ld+json">
 {
@@ -415,6 +417,59 @@
     </ul>
   </section>
 
+  <!-- ════════════ VIDEO ════════════ -->
+  <section class="max-w-4xl mx-auto px-6 py-14" data-reveal>
+    <div class="divider mb-8">
+      <h2 class="font-display text-2xl md:text-3xl whitespace-nowrap text-white">Video demos</h2>
+    </div>
+    <div class="gallery">
+      <figure>
+        <video class="gallery-item" src="../../assets/hanging-around/video/landing.mp4" poster="../../assets/hanging-around/video/landing.webp" width="540" height="960" controls muted loop playsinline preload="none" aria-label="Hanging Around — Landing page"></video>
+        <figcaption class="mt-3 text-sm text-white/70">Landing page</figcaption>
+      </figure>
+      <figure>
+        <video class="gallery-item" src="../../assets/hanging-around/video/registrazione.mp4" poster="../../assets/hanging-around/video/registrazione.webp" width="540" height="960" controls muted loop playsinline preload="none" aria-label="Hanging Around — Sign-up and interests"></video>
+        <figcaption class="mt-3 text-sm text-white/70">Sign-up and interests</figcaption>
+      </figure>
+      <figure>
+        <video class="gallery-item" src="../../assets/hanging-around/video/esplora.mp4" poster="../../assets/hanging-around/video/esplora.webp" width="540" height="960" controls muted loop playsinline preload="none" aria-label="Hanging Around — Explore: map and filters"></video>
+        <figcaption class="mt-3 text-sm text-white/70">Explore: map and filters</figcaption>
+      </figure>
+      <figure>
+        <video class="gallery-item" src="../../assets/hanging-around/video/evento.mp4" poster="../../assets/hanging-around/video/evento.webp" width="540" height="960" controls muted loop playsinline preload="none" aria-label="Hanging Around — Event details"></video>
+        <figcaption class="mt-3 text-sm text-white/70">Event details</figcaption>
+      </figure>
+      <figure>
+        <video class="gallery-item" src="../../assets/hanging-around/video/crea.mp4" poster="../../assets/hanging-around/video/crea.webp" width="540" height="960" controls muted loop playsinline preload="none" aria-label="Hanging Around — Create an event"></video>
+        <figcaption class="mt-3 text-sm text-white/70">Create an event</figcaption>
+      </figure>
+      <figure>
+        <video class="gallery-item" src="../../assets/hanging-around/video/profilo.mp4" poster="../../assets/hanging-around/video/profilo.webp" width="540" height="960" controls muted loop playsinline preload="none" aria-label="Hanging Around — Profile"></video>
+        <figcaption class="mt-3 text-sm text-white/70">Profile</figcaption>
+      </figure>
+      <figure>
+        <video class="gallery-item" src="../../assets/hanging-around/video/notifiche.mp4" poster="../../assets/hanging-around/video/notifiche.webp" width="540" height="960" controls muted loop playsinline preload="none" aria-label="Hanging Around — Notifications"></video>
+        <figcaption class="mt-3 text-sm text-white/70">Notifications</figcaption>
+      </figure>
+      <figure>
+        <video class="gallery-item" src="../../assets/hanging-around/video/badge.mp4" poster="../../assets/hanging-around/video/badge.webp" width="540" height="960" controls muted loop playsinline preload="none" aria-label="Hanging Around — Badges"></video>
+        <figcaption class="mt-3 text-sm text-white/70">Badges</figcaption>
+      </figure>
+      <figure>
+        <video class="gallery-item" src="../../assets/hanging-around/video/newsletter.mp4" poster="../../assets/hanging-around/video/newsletter.webp" width="540" height="960" controls muted loop playsinline preload="none" aria-label="Hanging Around — What to do in Trapani"></video>
+        <figcaption class="mt-3 text-sm text-white/70">What to do in Trapani</figcaption>
+      </figure>
+      <figure>
+        <video class="gallery-item" src="../../assets/hanging-around/video/presenze.mp4" poster="../../assets/hanging-around/video/presenze.webp" width="540" height="960" controls muted loop playsinline preload="none" aria-label="Hanging Around — Attendance and live QR"></video>
+        <figcaption class="mt-3 text-sm text-white/70">Attendance and live QR</figcaption>
+      </figure>
+      <figure>
+        <video class="gallery-item" src="../../assets/hanging-around/video/checkin.mp4" poster="../../assets/hanging-around/video/checkin.webp" width="540" height="960" controls muted loop playsinline preload="none" aria-label="Hanging Around — Check-in"></video>
+        <figcaption class="mt-3 text-sm text-white/70">Check-in</figcaption>
+      </figure>
+    </div>
+  </section>
+
   <!-- ════════════ CHALLENGES ════════════ -->
   <section class="max-w-4xl mx-auto px-6 py-14" data-reveal>
     <div class="divider mb-8">
@@ -486,5 +541,6 @@
     document.querySelectorAll('[data-reveal]').forEach(el => io.observe(el));
   </script>
 
+  <script src="../../video.js" defer></script>
 </body>
 </html>

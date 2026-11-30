@@ -83,6 +83,7 @@
       box-shadow:0 20px 40px rgba(0,0,0,.35);
       border:1px solid rgba(128,128,128,.25);
     }
+    .gallery video{aspect-ratio:9/16}
     .gallery-item.wide{height:clamp(200px,42vh,420px);border-radius:1rem}
   </style>
   <script type="application/ld+json">
@@ -194,6 +195,7 @@
 
     <!-- Screenshot gallery: mobile -->
     <div class="fade-up delay-4 gallery">
+      <video src="../../assets/egadicharter/video/landing.mp4" poster="../../assets/egadicharter/video/landing.webp" class="gallery-item" width="540" height="960" controls muted loop playsinline preload="none" aria-label="Bellavia Egadi Charter — home page video on mobile"></video>
       <img src="../../assets/egadicharter/home-mobile.webp" alt="Bellavia Egadi Charter — home page on mobile" class="gallery-item" loading="lazy" width="780" height="1688"/>
       <img src="../../assets/egadicharter/tour-mobile.webp" alt="Bellavia Egadi Charter — tour detail with sticky booking bar on mobile" class="gallery-item" loading="lazy" width="780" height="1688"/>
       <img src="../../assets/egadicharter/contatti-mobile.webp" alt="Bellavia Egadi Charter — contact form on mobile" class="gallery-item" loading="lazy" width="780" height="1688"/>
@@ -413,5 +415,6 @@
     document.querySelectorAll('[data-reveal]').forEach(el => io.observe(el));
   </script>
 
+  <script src="../../video.js" defer></script>
 </body>
 </html>

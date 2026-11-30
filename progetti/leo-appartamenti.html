@@ -83,6 +83,7 @@
       box-shadow:0 20px 40px rgba(0,0,0,.35);
       border:1px solid rgba(128,128,128,.25);
     }
+    .gallery video{aspect-ratio:9/16}
     .gallery-item.wide{height:clamp(200px,42vh,420px);border-radius:1rem}
   </style>
   <script type="application/ld+json">
@@ -195,6 +196,7 @@
     </div>
 
     <div class="fade-up delay-4 gallery">
+      <video src="../assets/leo/video/landing.mp4" poster="../assets/leo/video/landing.webp" class="gallery-item" width="540" height="960" controls muted loop playsinline preload="none" aria-label="Leo Appartamenti — video della home da mobile"></video>
       <img src="../assets/leo/home-giorno-mobile.webp" alt="Leo Appartamenti — home di giorno" class="gallery-item" loading="lazy" width="780" height="1688"/>
       <img src="../assets/leo/home-notte-mobile.webp" alt="Leo Appartamenti — home di notte" class="gallery-item" loading="lazy" width="780" height="1688"/>
       <img src="../assets/leo/venere-mobile.webp" alt="Leo Appartamenti — scheda dell'appartamento Venere" class="gallery-item" loading="lazy" width="780" height="1688"/>
@@ -403,5 +405,6 @@
     document.querySelectorAll('[data-reveal]').forEach(el => io.observe(el));
   </script>
 
+  <script src="../video.js" defer></script>
 </body>
 </html>

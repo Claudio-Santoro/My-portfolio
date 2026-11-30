@@ -1,7 +1,8 @@
-// Home page behaviour — vanilla, no dependencies.
+// Home and photography page behaviour — vanilla, no dependencies.
 document.documentElement.classList.add('js');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
+const pad = (n) => String(n).padStart(2, '0');
 
 /* ── Theme (negative / print) ── */
 document.querySelector('.theme-btn')?.addEventListener('click', () => {
@@ -12,98 +13,99 @@ document.querySelector('.theme-btn')?.addEventListener('click', () => {
 /* ── Nav: solid after the hero, mobile menu ── */
 const nav = document.querySelector('.nav');
 const hero = document.querySelector('.hero');
-new IntersectionObserver(([e]) => nav.classList.toggle('is-solid', !e.isIntersecting), { rootMargin: '-80px 0px 0px' }).observe(hero);
+if (hero) new IntersectionObserver(([e]) => nav.classList.toggle('is-solid', !e.isIntersecting), { rootMargin: '-80px 0px 0px' }).observe(hero);
 const menuBtn = document.querySelector('.menu-btn');
 const setMenu = (open) => { nav.classList.toggle('is-open', open); menuBtn.setAttribute('aria-expanded', open); };
 menuBtn.addEventListener('click', () => setMenu(!nav.classList.contains('is-open')));
 nav.querySelectorAll('.nav-links a').forEach(a => a.addEventListener('click', () => setMenu(false)));
 addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
 
-/* ── Hero: shutter + iris + HUD ── */
-const frames = [...hero.querySelectorAll('.frame')];
-const hud = {
-  place: hero.querySelector('.hud-place'),
-  coords: hero.querySelector('.hud-coords'),
-  exif: hero.querySelector('.hud-exif'),
-  count: hero.querySelector('.shutter-count'),
-};
-const shutterBtn = hero.querySelector('.shutter');
-const shutterLabel = shutterBtn.getAttribute('aria-label');
-let current = 0, busy = false, timer;
-
-const load = (img) => { if (img.dataset.srcset) { img.srcset = img.dataset.srcset; delete img.dataset.srcset; } };
-const pad = (n) => String(n).padStart(2, '0');
-function showHud(i) {
-  const d = frames[i].dataset;
-  hud.place.textContent = d.place;
-  hud.coords.textContent = d.coords;
-  hud.exif.textContent = d.exif;
-  hud.count.textContent = `${pad(i + 1)} / ${pad(frames.length)}`;
-  shutterBtn.setAttribute('aria-label', `${shutterLabel} (${hud.count.textContent})`); // the name must contain the visible count
-}
-
-function shoot(x = 50, y = 50) {
-  if (busy) return;
-  busy = true;
-  const next = (current + 1) % frames.length;
-  load(frames[next]);
-  load(frames[(next + 1) % frames.length]); // preload one ahead
-  hero.style.setProperty('--ix', x + '%');
-  hero.style.setProperty('--iy', y + '%');
-  hero.classList.remove('is-opening');
-  hero.classList.add('is-shooting');
-  setTimeout(() => {
-    frames[current].classList.remove('is-on');
-    frames[next].classList.add('is-on');
-    current = next;
-    showHud(current);
-    hero.classList.add('is-opening');
-    hero.classList.remove('is-shooting');
-    setTimeout(() => { busy = false; }, 700);
-  }, reduced ? 0 : 340);
-}
-
-function autoplay() {
-  clearInterval(timer);
-  if (!reduced) timer = setInterval(() => { if (!document.hidden) shoot(); }, 7000);
-}
-shutterBtn.addEventListener('click', () => { shoot(); autoplay(); });
-showHud(0);
-load(frames[1]);
-autoplay();
-
-/* Reticle + parallax + variable-width name, desktop only */
-if (finePointer && !reduced) {
-  const reticle = hero.querySelector('.reticle');
-  const name = hero.querySelector('.hero-name');
-  let tx = 0, ty = 0, rx = 0, ry = 0, raf = 0, lockTimer;
-  const tick = () => {
-    rx += (tx - rx) * 0.22; ry += (ty - ry) * 0.22;
-    reticle.style.setProperty('--rx', rx + 'px');
-    reticle.style.setProperty('--ry', ry + 'px');
-    raf = Math.abs(tx - rx) + Math.abs(ty - ry) > 0.5 ? requestAnimationFrame(tick) : 0;
+if (hero) {
+  /* ── Hero: shutter + iris + HUD ── */
+  const frames = [...hero.querySelectorAll('.frame')];
+  const hud = {
+    place: hero.querySelector('.hud-place'),
+    coords: hero.querySelector('.hud-coords'),
+    exif: hero.querySelector('.hud-exif'),
+    count: hero.querySelector('.shutter-count'),
   };
-  hero.addEventListener('pointermove', (e) => {
-    const r = hero.getBoundingClientRect();
-    tx = e.clientX - r.left; ty = e.clientY - r.top;
-    hero.classList.add('has-pointer');
-    hero.classList.remove('is-locked');
-    clearTimeout(lockTimer);
-    lockTimer = setTimeout(() => hero.classList.add('is-locked'), 380);
-    if (!raf) raf = requestAnimationFrame(tick);
-    const nx = tx / r.width - 0.5, ny = ty / r.height - 0.5;
-    frames[current].style.setProperty('--px', (-nx * 22) + 'px');
-    frames[current].style.setProperty('--py', (-ny * 16) + 'px');
-    name.style.setProperty('--wdth', Math.round(62 + (tx / r.width) * 48)); // 62 → 110
-  });
-  hero.addEventListener('pointerleave', () => hero.classList.remove('has-pointer', 'is-locked'));
-  // Click anywhere on the photo = take the shot from that point
-  hero.addEventListener('click', (e) => {
-    if (e.target.closest('a, button')) return;
-    const r = hero.getBoundingClientRect();
-    shoot(((e.clientX - r.left) / r.width) * 100, ((e.clientY - r.top) / r.height) * 100);
-    autoplay();
-  });
+  const shutterBtn = hero.querySelector('.shutter');
+  const shutterLabel = shutterBtn.getAttribute('aria-label');
+  let current = 0, busy = false, timer;
+
+  const load = (img) => { if (img.dataset.srcset) { img.srcset = img.dataset.srcset; delete img.dataset.srcset; } };
+  function showHud(i) {
+    const d = frames[i].dataset;
+    hud.place.textContent = d.place;
+    hud.coords.textContent = d.coords;
+    hud.exif.textContent = d.exif;
+    hud.count.textContent = `${pad(i + 1)} / ${pad(frames.length)}`;
+    shutterBtn.setAttribute('aria-label', `${hud.count.textContent} · ${shutterLabel}`); // the name starts with the visible count
+  }
+
+  function shoot(x = 50, y = 50) {
+    if (busy) return;
+    busy = true;
+    const next = (current + 1) % frames.length;
+    load(frames[next]);
+    load(frames[(next + 1) % frames.length]); // preload one ahead
+    hero.style.setProperty('--ix', x + '%');
+    hero.style.setProperty('--iy', y + '%');
+    hero.classList.remove('is-opening');
+    hero.classList.add('is-shooting');
+    setTimeout(() => {
+      frames[current].classList.remove('is-on');
+      frames[next].classList.add('is-on');
+      current = next;
+      showHud(current);
+      hero.classList.add('is-opening');
+      hero.classList.remove('is-shooting');
+      setTimeout(() => { busy = false; }, 700);
+    }, reduced ? 0 : 340);
+  }
+
+  function autoplay() {
+    clearInterval(timer);
+    if (!reduced) timer = setInterval(() => { if (!document.hidden) shoot(); }, 7000);
+  }
+  shutterBtn.addEventListener('click', () => { shoot(); autoplay(); });
+  showHud(0);
+  load(frames[1]);
+  autoplay();
+
+  /* Reticle + parallax + variable-width name, desktop only */
+  if (finePointer && !reduced) {
+    const reticle = hero.querySelector('.reticle');
+    const name = hero.querySelector('.hero-name');
+    let tx = 0, ty = 0, rx = 0, ry = 0, raf = 0, lockTimer;
+    const tick = () => {
+      rx += (tx - rx) * 0.22; ry += (ty - ry) * 0.22;
+      reticle.style.setProperty('--rx', rx + 'px');
+      reticle.style.setProperty('--ry', ry + 'px');
+      raf = Math.abs(tx - rx) + Math.abs(ty - ry) > 0.5 ? requestAnimationFrame(tick) : 0;
+    };
+    hero.addEventListener('pointermove', (e) => {
+      const r = hero.getBoundingClientRect();
+      tx = e.clientX - r.left; ty = e.clientY - r.top;
+      hero.classList.add('has-pointer');
+      hero.classList.remove('is-locked');
+      clearTimeout(lockTimer);
+      lockTimer = setTimeout(() => hero.classList.add('is-locked'), 380);
+      if (!raf) raf = requestAnimationFrame(tick);
+      const nx = tx / r.width - 0.5, ny = ty / r.height - 0.5;
+      frames[current].style.setProperty('--px', (-nx * 22) + 'px');
+      frames[current].style.setProperty('--py', (-ny * 16) + 'px');
+      name.style.setProperty('--wdth', Math.round(62 + (tx / r.width) * 48)); // 62 → 110
+    });
+    hero.addEventListener('pointerleave', () => hero.classList.remove('has-pointer', 'is-locked'));
+    // Click anywhere on the photo = take the shot from that point
+    hero.addEventListener('click', (e) => {
+      if (e.target.closest('a, button')) return;
+      const r = hero.getBoundingClientRect();
+      shoot(((e.clientX - r.left) / r.width) * 100, ((e.clientY - r.top) / r.height) * 100);
+      autoplay();
+    });
+  }
 }
 
 /* ── Buttons: fill grows from where the pointer enters ── */
@@ -141,54 +143,174 @@ const pio = new IntersectionObserver((entries) => entries.forEach(e => {
 }), { threshold: Array.from({ length: 101 }, (_, i) => i / 100) });
 document.querySelectorAll('.project-visual').forEach(v => pio.observe(v));
 
-/* ── Film strip + lightbox ── */
+/* ── Film strip (home): two winds, then the next one opens the photography page ── */
 const strip = document.querySelector('.strip');
-document.querySelectorAll('[data-strip]').forEach(b => b.addEventListener('click', () => {
-  strip.scrollBy({ left: Number(b.dataset.strip) * strip.clientWidth * 0.8 });
-}));
-const box = document.querySelector('.lightbox');
-const boxImg = box.querySelector('img');
-const shots = [...strip.querySelectorAll('.shot')];
-let open = 0;
-function show(i) {
-  open = (i + shots.length) % shots.length;
-  const s = shots[open], img = s.querySelector('img');
-  boxImg.src = s.dataset.full;
-  boxImg.alt = img.alt;
-  box.querySelector('.lb-place').textContent = s.dataset.place;
-  box.querySelector('.lb-exif').textContent = s.dataset.exif;
+if (strip) {
+  const more = strip.querySelector('.shot-more');
+  const nextBtn = document.querySelector('[data-strip="1"]');
+  const nextLabel = nextBtn.getAttribute('aria-label');
+  let winds = 0;
+  const atEnd = () => strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 8;
+  document.querySelectorAll('[data-strip]').forEach(b => b.addEventListener('click', () => {
+    const dir = Number(b.dataset.strip);
+    if (dir > 0 && (winds >= 2 || atEnd())) { location.href = more.href; return; }
+    winds = Math.max(0, winds + dir);
+    strip.scrollBy({ left: dir * strip.clientWidth * 0.8 });
+    nextBtn.setAttribute('aria-label', winds >= 2 ? more.textContent.trim() : nextLabel);
+  }));
 }
-shots.forEach((s, i) => s.addEventListener('click', () => { show(i); box.showModal(); }));
-box.querySelector('.lightbox-close').addEventListener('click', () => box.close());
-box.addEventListener('click', (e) => { if (e.target === box) box.close(); });
-box.addEventListener('keydown', (e) => {
-  if (e.key === 'ArrowRight') show(open + 1);
-  if (e.key === 'ArrowLeft') show(open - 1);
-});
+
+/* ── Lightbox: opens from the frame, swipes, keeps the count ── */
+const box = document.querySelector('.lightbox');
+const shots = [...document.querySelectorAll('button.shot')];
+if (box && shots.length) {
+  const img = box.querySelector('img');
+  const chrome = box.querySelectorAll('figcaption, .lb-nav, .lightbox-close');
+  const ease = 'cubic-bezier(.2, .8, .2, 1)'; // close to a critically damped spring: no overshoot
+  const dim = 'rgba(7, 8, 15, 0)';
+  let open = 0, closing = false, drag = null;
+
+  // Size the frame from the thumbnail's ratio, so swapping in the full-size file never resizes it.
+  function size() {
+    const t = shots[open].querySelector('img'), r = t.naturalWidth / t.naturalHeight || 1.5;
+    const w = Math.min(innerWidth * 0.94, innerHeight * 0.82 * r);
+    img.style.width = w + 'px'; img.style.height = w / r + 'px';
+  }
+  function fill(i) {
+    open = (i + shots.length) % shots.length;
+    const s = shots[open], thumb = s.querySelector('img');
+    img.src = thumb.currentSrc || thumb.src; // shows at once: the thumbnail is already decoded
+    img.alt = thumb.alt;
+    size();
+    const full = new Image();
+    full.src = s.dataset.full;
+    full.decode().then(() => { if (shots[open] === s) img.src = full.src; }).catch(() => {});
+    box.querySelector('.lb-count').textContent = `${pad(open + 1)} / ${pad(shots.length)}`;
+    box.querySelector('.lb-place').textContent = s.dataset.place;
+    box.querySelector('.lb-exif').textContent = s.dataset.exif;
+    [open + 1, open - 1].forEach(j => { new Image().src = shots[(j + shots.length) % shots.length].dataset.full; });
+    s.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'instant' }); // the frame waits where you'll land on close
+  }
+  // FLIP: the transform that puts the big image exactly over the frame on the page
+  function overFrame() {
+    const a = shots[open].querySelector('img').getBoundingClientRect(), b = img.getBoundingClientRect();
+    return `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})`;
+  }
+  function onScreen() {
+    const r = shots[open].getBoundingClientRect();
+    return r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+  }
+  function openAt(i) {
+    fill(i);
+    box.showModal();
+    if (reduced) { box.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150 }); return; }
+    box.animate([{ backgroundColor: dim }, {}], { duration: 380, easing: ease });
+    img.animate([{ transform: overFrame() }, { transform: 'none' }], { duration: 440, easing: ease });
+    img.animate([{ filter: 'brightness(2.2) contrast(.4) blur(6px)' }, { filter: 'none' }], { duration: 1100, easing: ease }); // develops once, on opening
+    chrome.forEach(el => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 160, easing: ease, fill: 'backwards' }));
+  }
+  async function close() {
+    if (closing) return;
+    closing = true;
+    if (reduced) await box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, fill: 'forwards' }).finished;
+    else {
+      const out = [
+        box.animate([{}, { backgroundColor: dim }], { duration: 320, easing: ease, fill: 'forwards' }),
+        ...[...chrome].map(el => el.animate([{}, { opacity: 0 }], { duration: 150, fill: 'forwards' })),
+        onScreen() // back into its frame, the way it came; a fade when the frame is off screen
+          ? img.animate([{ transform: 'none' }, { transform: overFrame() }], { duration: 360, easing: ease, fill: 'forwards' })
+          : img.animate([{}, { opacity: 0 }], { duration: 200, fill: 'forwards' }),
+      ];
+      await Promise.all(out.map(a => a.finished));
+    }
+    box.close();
+    box.getAnimations({ subtree: true }).forEach(a => a.cancel());
+    closing = false;
+  }
+  function go(dir) {
+    img.getAnimations().forEach(a => a.cancel());
+    fill(open + dir);
+    if (reduced) img.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150 });
+    else img.animate([{ transform: `translateX(${dir * 60}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: ease });
+  }
+
+  shots.forEach((s, i) => s.addEventListener('click', () => openAt(i)));
+  box.querySelector('.lightbox-close').addEventListener('click', close);
+  box.querySelector('.lb-prev').addEventListener('click', () => go(-1));
+  box.querySelector('.lb-next').addEventListener('click', () => go(1));
+  box.addEventListener('click', (e) => { if (e.target === box) close(); });
+  box.addEventListener('cancel', (e) => { e.preventDefault(); close(); }); // Esc animates too
+  box.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') go(1);
+    if (e.key === 'ArrowLeft') go(-1);
+  });
+  addEventListener('resize', () => { if (box.open) size(); });
+
+  // Swipe: the photo follows the finger 1:1; release velocity is projected forward
+  // (Apple's decay, rate .998) to decide between the next photo and springing back.
+  img.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    drag = { id: e.pointerId, x: e.clientX, dx: 0, live: false, hist: [[e.timeStamp, e.clientX]] };
+    img.setPointerCapture(e.pointerId);
+  });
+  img.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x;
+    if (!drag.live && Math.abs(dx) < 10) return; // 10px of hysteresis before it commits to a swipe
+    drag.live = true;
+    drag.dx = dx;
+    drag.hist.push([e.timeStamp, e.clientX]);
+    if (drag.hist.length > 5) drag.hist.shift();
+    if (!reduced) img.style.transform = `translateX(${dx}px)`;
+  });
+  const release = (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag;
+    drag = null;
+    if (!d.live) return;
+    const [t0, x0] = d.hist[0], [t1, x1] = d.hist[d.hist.length - 1];
+    const v = t1 > t0 ? (x1 - x0) / (t1 - t0) * 1000 : 0; // px/s
+    const projected = d.dx + (v / 1000) * 0.998 / (1 - 0.998);
+    const w = img.getBoundingClientRect().width;
+    img.style.transform = '';
+    if (Math.abs(projected) > w * 0.35) {
+      const dir = projected < 0 ? 1 : -1;
+      if (reduced) return go(dir);
+      img.animate([{ transform: `translateX(${d.dx}px)` }, { transform: `translateX(${-dir * w}px)`, opacity: 0 }],
+        { duration: 180, easing: 'ease-in', fill: 'forwards' }).finished.then(() => go(dir));
+    } else if (!reduced) {
+      img.animate([{ transform: `translateX(${d.dx}px)` }, { transform: 'none' }], { duration: 320, easing: ease });
+    }
+  };
+  img.addEventListener('pointerup', release);
+  img.addEventListener('pointercancel', release);
+}
 
 /* ── Contact form: send with fetch and announce the result ── */
 // Without JS the form still posts straight to Formspree. The submit event only fires once native validation passes.
 const form = document.querySelector('.form');
-const formStatus = form.querySelector('.form-status');
-const formText = document.documentElement.lang === 'it'
-  ? { sending: 'Invio in corso…', ok: 'Messaggio inviato, grazie! Ti rispondo il prima possibile.', err: 'Invio non riuscito. Riprova tra poco o scrivimi a info@claudiosantoro.dev.' }
-  : { sending: 'Sending…', ok: 'Message sent, thank you! I’ll get back to you soon.', err: 'Sending failed. Try again shortly or email me at info@claudiosantoro.dev.' };
-form.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const btn = form.querySelector('button[type="submit"]');
-  btn.disabled = true;
-  formStatus.className = 'form-status';
-  formStatus.textContent = formText.sending;
-  try {
-    const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    form.reset();
-    formStatus.classList.add('is-ok');
-    formStatus.textContent = formText.ok;
-  } catch {
-    formStatus.classList.add('is-err');
-    formStatus.textContent = formText.err;
-  } finally {
-    btn.disabled = false;
-  }
-});
+if (form) {
+  const formStatus = form.querySelector('.form-status');
+  const formText = document.documentElement.lang === 'it'
+    ? { sending: 'Invio in corso…', ok: 'Messaggio inviato, grazie! Ti rispondo il prima possibile.', err: 'Invio non riuscito. Riprova tra poco o scrivimi a info@claudiosantoro.dev.' }
+    : { sending: 'Sending…', ok: 'Message sent, thank you! I’ll get back to you soon.', err: 'Sending failed. Try again shortly or email me at info@claudiosantoro.dev.' };
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = form.querySelector('button[type="submit"]');
+    btn.disabled = true;
+    formStatus.className = 'form-status';
+    formStatus.textContent = formText.sending;
+    try {
+      const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      form.reset();
+      formStatus.classList.add('is-ok');
+      formStatus.textContent = formText.ok;
+    } catch {
+      formStatus.classList.add('is-err');
+      formStatus.textContent = formText.err;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+}

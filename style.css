@@ -209,6 +209,50 @@ html.dark body {
 }
 
 /* ══════════════════════════════════════
+   SECTION RAIL (case studies)
+   Fixed in the left gutter on wide screens; on narrower ones it would cover
+   the text, so it stays hidden and the page reads top to bottom.
+══════════════════════════════════════ */
+section[id] { scroll-margin-top: 2.5rem; }
+.cs-rail { display: none; }
+@media (min-width: 1280px) {
+  .cs-rail {
+    --ink: #ECEAF1; --paper: #121524;
+    display: block; position: fixed; z-index: 40; top: 50%; translate: 0 -50%;
+    left: max(1.25rem, calc(50vw - 40rem)); width: 11rem;
+    color: var(--ink);
+  }
+  html:not(.dark) .cs-rail { --ink: #36213E; --paper: #ECEAF1; }
+  .cs-rail ol { position: relative; display: grid; gap: .85rem; }
+  /* track + fill run from the first dot centre to the last */
+  .cs-rail ol::before, .cs-rail ol::after {
+    content: ''; position: absolute; left: 5px; top: .6rem; bottom: .6rem; width: 2px; translate: -50% 0;
+  }
+  .cs-rail ol::before { background: var(--ink); opacity: .18; }
+  .cs-rail ol::after { background: #FF8A4C; transform-origin: top; transform: scaleY(var(--p, 0)); transition: transform .45s cubic-bezier(0.16, 1, 0.3, 1); }
+  .cs-rail a {
+    position: relative; display: block; padding-left: 1.4rem;
+    font-size: .8rem; line-height: 1.2rem; white-space: nowrap;
+    color: color-mix(in srgb, var(--ink) 62%, transparent); text-decoration: none;
+    transition: color .2s;
+  }
+  .cs-rail a::before {
+    content: ''; position: absolute; z-index: 1; left: 5px; top: 50%; translate: -50% -50%;
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--paper); border: 2px solid var(--ink);
+    transition: background-color .25s, border-color .25s, scale .3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .cs-rail a.is-done::before { background: #FF8A4C; border-color: #FF8A4C; }
+  .cs-rail a:hover, .cs-rail a:focus-visible, .cs-rail a[aria-current] { color: var(--ink); }
+  .cs-rail a[aria-current] { font-weight: 700; }
+  .cs-rail a[aria-current]::before { scale: 1.3; }
+  .cs-rail a:focus-visible { outline: 2px solid #FF8A4C; outline-offset: 3px; border-radius: 4px; }
+}
+@media (min-width: 1280px) and (prefers-reduced-motion: reduce) {
+  .cs-rail ol::after, .cs-rail a::before { transition: none; }
+}
+
+/* ══════════════════════════════════════
    LIGHT THEME OVERRIDES
    ── ponytail: remap the white-on-dark utilities to dark-on-light in ONE place
    instead of adding dark: variants to ~30 elements across two pages. The 3

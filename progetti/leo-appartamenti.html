@@ -33,7 +33,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
 
 
-  <link rel="stylesheet" href="../style.css?v=20261201">
+  <link rel="stylesheet" href="../style.css?v=20261202">
 
   <!-- Reveal-on-scroll (self-contained, no libraries) -->
   <style>
@@ -127,7 +127,7 @@
   ]
 }
   </script>
-  <link rel="stylesheet" href="../tailwind.css?v=20261201">
+  <link rel="stylesheet" href="../tailwind.css?v=20261202">
 </head>
 
 <body class="min-h-screen font-sans">
@@ -220,7 +220,19 @@
     <p class="text-center text-xs mt-2 text-white/50">Anteprima desktop: giorno, notte, appartamento e disponibilità</p>
   </header>
 
-  <section class="max-w-4xl mx-auto px-6 py-14" data-reveal>
+  <nav class="cs-rail" aria-label="Sezioni del case study">
+    <ol>
+      <li><a href="#contesto">Il contesto</a></li>
+      <li><a href="#architettura">Architettura</a></li>
+      <li><a href="#tecnologie">Tecnologie</a></li>
+      <li><a href="#funzionalita">Funzionalità principali</a></li>
+      <li><a href="#risultati">Risultati</a></li>
+      <li><a href="#sfide">Sfide e lezioni</a></li>
+      <li><a href="#prossimi-passi">Prossimi passi</a></li>
+    </ol>
+  </nav>
+
+  <section id="contesto" class="max-w-4xl mx-auto px-6 py-14" data-reveal>
     <div class="divider mb-8">
       <h2 class="font-display text-2xl md:text-3xl whitespace-nowrap text-white">Il contesto</h2>
     </div>
@@ -252,7 +264,7 @@
     </div>
   </section>
 
-  <section class="max-w-4xl mx-auto px-6 py-14" data-reveal>
+  <section id="architettura" class="max-w-4xl mx-auto px-6 py-14" data-reveal>
     <div class="divider mb-8">
       <h2 class="font-display text-2xl md:text-3xl whitespace-nowrap text-white">Architettura</h2>
     </div>
@@ -294,7 +306,7 @@
     </p>
   </section>
 
-  <section class="max-w-4xl mx-auto px-6 py-14" data-reveal>
+  <section id="tecnologie" class="max-w-4xl mx-auto px-6 py-14" data-reveal>
     <div class="divider mb-8">
       <h2 class="font-display text-2xl md:text-3xl whitespace-nowrap text-white">Tecnologie</h2>
     </div>
@@ -329,7 +341,7 @@
     </div>
   </section>
 
-  <section class="max-w-4xl mx-auto px-6 py-14" data-reveal>
+  <section id="funzionalita" class="max-w-4xl mx-auto px-6 py-14" data-reveal>
     <div class="divider mb-8">
       <h2 class="font-display text-2xl md:text-3xl whitespace-nowrap text-white">Funzionalità principali</h2>
     </div>
@@ -362,7 +374,7 @@
   </section>
 
   <!-- ════════════ RESULTS ════════════ -->
-  <section class="max-w-4xl mx-auto px-6 py-14" data-reveal>
+  <section id="risultati" class="max-w-4xl mx-auto px-6 py-14" data-reveal>
     <div class="divider mb-8">
       <h2 class="font-display text-2xl md:text-3xl whitespace-nowrap text-white">Risultati</h2>
     </div>
@@ -384,7 +396,7 @@
     <!-- TODO: dati dei proprietari (richieste dirette, commissioni risparmiate) da fornire -->
   </section>
 
-  <section class="max-w-4xl mx-auto px-6 py-14" data-reveal>
+  <section id="sfide" class="max-w-4xl mx-auto px-6 py-14" data-reveal>
     <div class="divider mb-8">
       <h2 class="font-display text-2xl md:text-3xl whitespace-nowrap text-white">Sfide e lezioni</h2>
     </div>
@@ -405,7 +417,7 @@
   </section>
 
   <!-- ════════════ NEXT ════════════ -->
-  <section class="max-w-4xl mx-auto px-6 py-14" data-reveal>
+  <section id="prossimi-passi" class="max-w-4xl mx-auto px-6 py-14" data-reveal>
     <div class="divider mb-8">
       <h2 class="font-display text-2xl md:text-3xl whitespace-nowrap text-white">Prossimi passi</h2>
     </div>
@@ -445,6 +457,27 @@
       }
     }, { threshold: 0.12 });
     document.querySelectorAll('[data-reveal]').forEach(el => io.observe(el));
+
+    /* Section rail: highlights the section being read, fills the line up to it */
+    const rail = document.querySelector('.cs-rail');
+    if (rail) {
+      const links = [...rail.querySelectorAll('a')];
+      const secs = links.map(a => document.querySelector(a.hash));
+      let raf = 0;
+      const update = () => {
+        raf = 0;
+        let i = -1;
+        secs.forEach((s, j) => { if (s.getBoundingClientRect().top <= innerHeight * 0.3) i = j; });
+        if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) i = secs.length - 1; // short last section
+        links.forEach((a, j) => {
+          a.classList.toggle('is-done', j <= i);
+          if (j === i) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
+        });
+        rail.style.setProperty('--p', Math.max(i, 0) / (links.length - 1));
+      };
+      addEventListener('scroll', () => { raf ||= requestAnimationFrame(update); }, { passive: true });
+      update();
+    }
   </script>
 
 </body>

@@ -27,11 +27,10 @@ if (hero) {
     place: hero.querySelector('.hud-place'),
     coords: hero.querySelector('.hud-coords'),
     exif: hero.querySelector('.hud-exif'),
-    count: hero.querySelector('.shutter-count'),
   };
   const shutterBtn = hero.querySelector('.shutter');
-  const shutterLabel = shutterBtn.getAttribute('aria-label');
-  let current = 0, busy = false, timer;
+  const photoLink = document.querySelector('.shot-more'); // the photography page, same link as the film strip
+  let current = 0, busy = false, timer, manual = 0;
 
   const load = (img) => { if (img.dataset.srcset) { img.srcset = img.dataset.srcset; delete img.dataset.srcset; } };
   function showHud(i) {
@@ -39,8 +38,6 @@ if (hero) {
     hud.place.textContent = d.place;
     hud.coords.textContent = d.coords;
     hud.exif.textContent = d.exif;
-    hud.count.textContent = `${pad(i + 1)} / ${pad(frames.length)}`;
-    shutterBtn.setAttribute('aria-label', `${hud.count.textContent} · ${shutterLabel}`); // the name starts with the visible count
   }
 
   function shoot(x = 50, y = 50) {
@@ -60,15 +57,24 @@ if (hero) {
       showHud(current);
       hero.classList.add('is-opening');
       hero.classList.remove('is-shooting');
-      setTimeout(() => { busy = false; }, 700);
-    }, reduced ? 0 : 340);
+      busy = false; // the next shot may close the iris while this one is still opening
+    }, reduced ? 0 : 140);
+  }
+
+  // Shots taken by hand (not autoplay): the third one opens the photography page
+  function handShot(x, y) {
+    if (busy) return;
+    shoot(x, y);
+    if (++manual >= 3 && photoLink) { setTimeout(() => { location.href = photoLink.href; }, reduced ? 0 : 140); return; }
+    autoplay();
+    if (manual === 2 && photoLink) shutterBtn.setAttribute('aria-label', photoLink.textContent.trim());
   }
 
   function autoplay() {
     clearInterval(timer);
     if (!reduced) timer = setInterval(() => { if (!document.hidden) shoot(); }, 7000);
   }
-  shutterBtn.addEventListener('click', () => { shoot(); autoplay(); });
+  shutterBtn.addEventListener('click', () => handShot());
   showHud(0);
   load(frames[1]);
   autoplay();
@@ -102,8 +108,7 @@ if (hero) {
     hero.addEventListener('click', (e) => {
       if (e.target.closest('a, button')) return;
       const r = hero.getBoundingClientRect();
-      shoot(((e.clientX - r.left) / r.width) * 100, ((e.clientY - r.top) / r.height) * 100);
-      autoplay();
+      handShot(((e.clientX - r.left) / r.width) * 100, ((e.clientY - r.top) / r.height) * 100);
     });
   }
 }
@@ -142,6 +147,24 @@ const pio = new IntersectionObserver((entries) => entries.forEach(e => {
   e.target.classList.toggle('in-view', e.isIntersecting && e.intersectionRect.height >= fits * 0.98);
 }), { threshold: Array.from({ length: 101 }, (_, i) => i / 100) });
 document.querySelectorAll('.project-visual').forEach(v => pio.observe(v));
+
+/* ── Journey: the line follows the scroll, each dot fills when the line reaches it ── */
+const timeline = document.querySelector('.timeline');
+if (timeline) {
+  const steps = [...timeline.querySelectorAll('.step')];
+  let raf = 0;
+  const draw = () => {
+    raf = 0;
+    const r = timeline.getBoundingClientRect(), top = r.top + 8, len = r.height - 16; // line inset .5rem
+    const p = reduced ? 1 : Math.min(1, Math.max(0, (innerHeight * 0.6 - top) / len));
+    timeline.style.setProperty('--progress', p);
+    const end = top + p * len; // where the coloured line stops, in viewport px
+    steps.forEach(s => s.classList.toggle('is-reached', s.getBoundingClientRect().top + 12 <= end + 1)); // dot centre: .4rem + 6px
+  };
+  addEventListener('scroll', () => { raf ||= requestAnimationFrame(draw); }, { passive: true });
+  addEventListener('resize', draw);
+  draw();
+}
 
 /* ── Film strip (home): two winds, then the next one opens the photography page ── */
 const strip = document.querySelector('.strip');

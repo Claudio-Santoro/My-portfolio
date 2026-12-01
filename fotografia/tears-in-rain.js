@@ -204,21 +204,21 @@ function init() {
   });
 
   // ---------- tears ----------
-  const tearR = () => (mobile ? Math.min(W * 0.2, 78) : Math.min(W * 0.075, 118));
+  const tearR = () => (mobile ? Math.min(W * 0.14, 54) : Math.min(W * 0.05, 76));
   function stepTears(dt) {
     tears.forEach((t, k) => {
       if (progress < t.at - 0.02 && t.state !== 'wait') { t.state = 'wait'; t.mesh.visible = false; } // scrolled back: it can fall again
       if (t.state === 'wait' && progress >= t.at && progress < t.at + 0.3) {
         const col = (k * 0.37 + 0.13) % 1;
         const r = tearR();
-        Object.assign(t, { state: 'run', x: W * (0.14 + col * 0.72), y: Math.max(84 + r, H * (0.2 + (k % 3) * (mobile ? 0.17 : 0.1))), r, vy: 0, grow: 0, fade: 0, pause: 0.9 });
+        Object.assign(t, { state: 'run', x: W * (0.14 + col * 0.72), y: Math.max(84 + r, H * (0.2 + (k % 3) * (mobile ? 0.17 : 0.1))), r, vy: 0, grow: 0, fade: 0, pause: 0.4 });
         t.mesh.visible = true;
       }
       if (t.state === 'run') {
         t.grow = Math.min(1, t.grow + dt * 1.6);
         if (!t.held) {
           if (t.pause > 0) t.pause -= dt;
-          else { t.vy = Math.min(t.vy + dt * 40, mobile ? 95 : 120); if (Math.random() < 0.012) t.vy *= 0.25; t.y += t.vy * dt; } // stop and go, like a real drop
+          else { t.vy = Math.min(t.vy + dt * 110, mobile ? 190 : 240); if (Math.random() < 0.012) t.vy *= 0.25; t.y += t.vy * dt; } // stop and go, like a real drop
         } else t.vy = 0;
         // past the lower part of the window, or long after its turn, a tear becomes rain
         if (t.y > H * 0.86 || progress > t.at + 0.24) { t.state = 'melt'; }

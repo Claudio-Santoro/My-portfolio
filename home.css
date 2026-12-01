@@ -660,4 +660,19 @@ html:not(.dark) .pcard-meta, html:not(.dark) .sp-meta { color: var(--fg-2); }
 .chain-note.is-on { opacity: 1; transform: none; }
 .chain-end { inset: 0; display: grid; place-items: center; padding: var(--gutter); text-align: center; font-weight: 800; font-size: clamp(2.1rem, 5.5vw, 4.75rem); line-height: .98; font-variation-settings: 'wdth' 68; text-wrap: balance; opacity: 0; filter: blur(8px); transition: opacity 1.4s var(--ease-out), filter 1.4s var(--ease-out); }
 .chain-end.is-on { opacity: 1; filter: none; }
+/* Vorrei sapere: an apartment block at dusk; its walls come down onto one shared horizon */
+.vs-stage { position: relative; height: 1000vh; background: #0e1119; }
+.vs-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.vs-facade { position: absolute; inset: 0; --wall: 1; --floor: 120px; --top: 72px; }
+.vs-facade::before { /* concrete, one slab line per floor */
+  content: ''; position: absolute; inset: var(--top) 0 0; opacity: var(--wall);
+  background: repeating-linear-gradient(to bottom, #393b42 0 calc(var(--floor) - 7px), #2c2e34 calc(var(--floor) - 7px) var(--floor)), #393b42;
+}
+.vs-pane { position: absolute; background: #10131b; box-shadow: inset 0 0 0 3px #26282e, inset 0 -18px 30px rgba(0, 0, 0, .45); }
+.vs-pane.is-lit { background: linear-gradient(#d9a75f, #8f5f2c); box-shadow: inset 0 0 0 3px #26282e, 0 0 24px rgba(217, 167, 95, .18); }
+.vs-win { position: absolute; left: 0; top: 0; transform-origin: 0 0; cursor: zoom-in; will-change: transform, clip-path; }
+.vs-win img { display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-select: none; }
+.vs-ground { position: absolute; left: var(--gutter); bottom: clamp(1.25rem, 6vh, 3rem); margin: 0; color: #ECEAF1; font-style: italic; font-weight: 600; font-size: clamp(2rem, 6vw, 4.5rem); line-height: 1; font-variation-settings: 'wdth' 80; }
+.vs-horizon { position: absolute; left: 0; right: 0; height: 1px; background: rgba(236, 234, 241, .6); transform: scaleX(0); }
+.vs-line { position: absolute; left: 0; top: 0; margin: 0; white-space: nowrap; color: #ECEAF1; font-style: italic; font-weight: 500; font-size: clamp(1.5rem, 3.2vw, 2.8rem); line-height: 1; font-variation-settings: 'wdth' 85; opacity: 0; will-change: transform, opacity; }
 @media (max-width: 760px) { .chain-sticky::after { content: ''; position: absolute; inset: auto 0 0; height: 34%; background: linear-gradient(to top, #0b0d17 35%, rgba(11, 13, 23, 0)); pointer-events: none; } .chain-note { z-index: 1; } } /* the note reads over the next link */

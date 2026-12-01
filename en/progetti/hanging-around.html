@@ -33,7 +33,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
 
 
-  <link rel="stylesheet" href="../../style.css">
+  <link rel="stylesheet" href="../../style.css?v=20261201">
 
   <!-- Reveal-on-scroll (self-contained, no libraries) -->
   <style>
@@ -50,7 +50,7 @@
       background:#fff;border-radius:1rem;
       padding:1rem 1.15rem;color:#121524;box-shadow:0 8px 24px rgba(0,0,0,.12);
     }
-    .flow-node .kind{font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;color:#63768D}
+    .flow-node .kind{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:#63768D}
     .flow-node .title{font-weight:600;margin-top:.15rem}
     .flow-node .desc{font-size:.8rem;color:#5a5a6a;margin-top:.4rem;line-height:1.45}
     .flow-arrow{
@@ -83,6 +83,10 @@
       box-shadow:0 20px 40px rgba(0,0,0,.35);
       border:1px solid rgba(128,128,128,.25);
     }
+    /* Mobile first: the back link and the language/theme controls own the bar; the name joins from 640px */
+    .nav-name{display:none}
+    @media (min-width:640px){.nav-name{display:inline}}
+    .nav-bar .nav-link{display:inline-flex;align-items:center;min-height:44px}
   </style>
   <script type="application/ld+json">
 {
@@ -122,7 +126,7 @@
   ]
 }
   </script>
-  <link rel="stylesheet" href="../../tailwind.css">
+  <link rel="stylesheet" href="../../tailwind.css?v=20261201">
 </head>
 
 <body class="min-h-screen font-sans">
@@ -137,7 +141,7 @@
         Portfolio
       </a>
       <div class="flex items-center gap-4">
-        <span class="font-display text-lg name-accent">Claudio Santoro</span>
+        <span class="nav-name font-display text-lg name-accent">Claudio Santoro</span>
         <a href="../../progetti/hanging-around.html" class="nav-link text-sm font-medium" hreflang="it" lang="it">IT</a>
         <button onclick="toggleTheme()" class="theme-toggle" aria-label="Toggle light/dark theme">
           <svg class="sun w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -154,13 +158,11 @@
 
   <!-- ════════════ HERO ════════════ -->
   <header class="max-w-4xl mx-auto px-6 pt-32 pb-16">
-    <p class="fade-up text-sm tracking-widest uppercase font-medium mb-4 text-white/70">
-      Case Study · Social Events Platform · Web &amp; Mobile
-    </p>
-    <h1 class="fade-up delay-1 font-display leading-none mb-6 text-white"
+    <h1 class="fade-up font-display leading-none mb-3 text-white"
         style="font-size: clamp(2.2rem, 6vw, 4rem);">
       <span class="name-accent">Hanging&nbsp;Around</span>
     </h1>
+    <p class="fade-up delay-1 text-sm font-medium mb-6 text-white/70">Case Study · Social Events Platform · Web &amp; Mobile</p>
     <p class="fade-up delay-2 text-base md:text-lg leading-relaxed mb-8 max-w-2xl text-white/90">
       A social app that turns shared passions into real-world meetups. People discover hobbies
       and activities happening around them and join others nearby — designed for the Sicilian

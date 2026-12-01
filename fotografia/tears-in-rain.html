@@ -30,7 +30,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../home.css?v=20261207">
+  <link rel="stylesheet" href="../home.css?v=20261208">
+  <script type="importmap">{"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" crossorigin>
 </head>
 <body>
   <a class="skip" href="#foto">Salta alle foto</a>
@@ -60,6 +62,12 @@
       <p class="sp-meta mono">03 / 04 · Varsavia · 2024 · Yashica FX-D Quartz, pellicola · 6 foto</p>
       <h1 class="sp-title" lang="en">Tears in rain</h1>
     </header>
+    <div class="sp-stage rain-stage" id="stage" aria-hidden="true" data-bg="../assets/foto/viale-grattacieli-1920.webp">
+      <div class="rain-sticky">
+        <canvas class="rain-canvas"></canvas>
+        <p class="rain-end" lang="en">All those moments will be lost in time, like tears in rain.</p>
+      </div>
+    </div>
     <section class="section sp-text">
       <blockquote class="sp-quote" lang="en">All those moments will be lost in time, like tears in rain.</blockquote>
       <p>In Blade Runner è la frase di chi sta perdendo i ricordi di una vita; io la ripenso davanti a una città. Varsavia è veloce, scattante, gigantesca: torri di vetro, traffico che diventa una scia, neon che non si spengono mai. Davanti a tutto questo mi sento piccolo, e ogni istante mi sembra uguale a mille altri, indistinguibile. Inevitabilmente si perde tra gli altri.</p>
@@ -112,6 +120,7 @@
     <span class="mono">Scattato in Sicilia, a Varsavia e a Vienna</span>
   </footer>
 
-  <script src="../site.js?v=20261207" defer></script>
+  <script src="../site.js?v=20261208" defer></script>
+  <script type="module" src="../fotografia/tears-in-rain.js?v=20261208"></script>
 </body>
 </html>

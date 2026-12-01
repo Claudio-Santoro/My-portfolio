@@ -30,7 +30,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../home.css?v=20261205">
+  <link rel="stylesheet" href="../../home.css?v=20261206">
+  <script type="importmap">{"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" crossorigin>
 </head>
 <body>
   <a class="skip" href="#foto">Skip to the photos</a>
@@ -60,6 +62,13 @@
       <p class="sp-meta mono">01 / 04 · Vienna · 2026 · Fujifilm X100T · 4 photos</p>
       <h1 class="sp-title">A chain is only as strong as its weakest link</h1>
     </header>
+    <div class="sp-stage chain-stage" id="stage" aria-hidden="true">
+      <div class="chain-sticky">
+        <canvas class="chain-canvas"></canvas>
+        <p class="chain-note"></p>
+        <p class="chain-end">A chain is only as strong as its weakest link.</p>
+      </div>
+    </div>
     <section class="section sp-text">
       <p>In Vienna, wealth and poverty don’t live in different neighbourhoods: they touch. On the Kohlmarkt, between the big fashion houses and the Christmas lights, someone sits barefoot in the snow. Two shoppers with their bags brush past a blanket without turning around. At night, the window of a luxury real estate agency lights up the people sleeping on the pavement in front of it.</p>
       <p>Nobody in these photos does anything wrong. That is the point: the glance that slides away is normal, and normal is the link that gives. A city, like a chain, is only as strong as its weakest link.</p>
@@ -103,6 +112,7 @@
     <span class="mono">Shot in Sicily, Warsaw and Vienna</span>
   </footer>
 
-  <script src="../../site.js?v=20261205" defer></script>
+  <script src="../../site.js?v=20261206" defer></script>
+  <script type="module" src="../../fotografia/a-chain.js?v=20261206"></script>
 </body>
 </html>

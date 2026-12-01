@@ -30,7 +30,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../home.css?v=20261205">
+  <link rel="stylesheet" href="../home.css?v=20261206">
+  <script type="importmap">{"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" crossorigin>
 </head>
 <body>
   <a class="skip" href="#foto">Salta alle foto</a>
@@ -60,6 +62,13 @@
       <p class="sp-meta mono">01 / 04 · Vienna · 2026 · Fujifilm X100T · 4 foto</p>
       <h1 class="sp-title" lang="en">A chain is only as strong as its weakest link</h1>
     </header>
+    <div class="sp-stage chain-stage" id="stage" aria-hidden="true">
+      <div class="chain-sticky">
+        <canvas class="chain-canvas"></canvas>
+        <p class="chain-note"></p>
+        <p class="chain-end">Una catena è forte quanto il suo anello più debole.</p>
+      </div>
+    </div>
     <section class="section sp-text">
       <p>A Vienna il lusso e la povertà non abitano quartieri diversi: si toccano. Sul Kohlmarkt, tra le grandi firme e le luci di Natale, c’è chi siede a piedi nudi nella neve. Due passanti con le borse dei negozi sfiorano una coperta senza girarsi. Di notte, la vetrina di un’agenzia immobiliare di lusso illumina le persone che dormono sul marciapiede davanti.</p>
       <p>Nessuno, in queste foto, fa qualcosa di male. È proprio questo il punto: lo sguardo che scivola via è normale, e la normalità è l’anello che cede. Una città, come una catena, è forte quanto il suo anello più debole.</p>
@@ -103,6 +112,7 @@
     <span class="mono">Scattato in Sicilia, a Varsavia e a Vienna</span>
   </footer>
 
-  <script src="../site.js?v=20261205" defer></script>
+  <script src="../site.js?v=20261206" defer></script>
+  <script type="module" src="../fotografia/a-chain.js?v=20261206"></script>
 </body>
 </html>

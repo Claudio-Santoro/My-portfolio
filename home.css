@@ -649,3 +649,15 @@ html:not(.dark) .pcard-meta, html:not(.dark) .sp-meta { color: var(--fg-2); }
 .sp-next-link .mono { color: var(--fg-2); }
 .sp-next-title { font-weight: 800; font-size: clamp(2rem, 5vw, 4rem); line-height: .95; font-variation-settings: 'wdth' 68; transition: color .2s; }
 .sp-next-link:hover .sp-next-title { color: var(--ember); }
+
+/* A chain: the scroll track the chain hangs in; the scene stays pinned while the camera walks down */
+.chain-stage { position: relative; height: 520vh; background: #0b0d17; }
+.chain-stage.is-dead { display: none; }
+.chain-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.chain-canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; }
+.chain-note, .chain-end { position: absolute; margin: 0; color: #ECEAF1; pointer-events: none; text-shadow: 0 2px 18px rgba(0, 0, 0, .85); }
+.chain-note { left: var(--gutter); bottom: clamp(1.5rem, 6vh, 3.5rem); max-width: 26rem; font-size: clamp(1rem, 1.35vw, 1.15rem); line-height: 1.5; opacity: 0; transform: translateY(8px); transition: opacity .6s var(--ease-out), transform .6s var(--ease-out); }
+.chain-note.is-on { opacity: 1; transform: none; }
+.chain-end { inset: 0; display: grid; place-items: center; padding: var(--gutter); text-align: center; font-weight: 800; font-size: clamp(2.1rem, 5.5vw, 4.75rem); line-height: .98; font-variation-settings: 'wdth' 68; text-wrap: balance; opacity: 0; filter: blur(8px); transition: opacity 1.4s var(--ease-out), filter 1.4s var(--ease-out); }
+.chain-end.is-on { opacity: 1; filter: none; }
+@media (max-width: 760px) { .chain-sticky::after { content: ''; position: absolute; inset: auto 0 0; height: 34%; background: linear-gradient(to top, #0b0d17 35%, rgba(11, 13, 23, 0)); pointer-events: none; } .chain-note { z-index: 1; } } /* the note reads over the next link */

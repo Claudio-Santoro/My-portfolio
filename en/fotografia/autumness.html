@@ -7,7 +7,7 @@
   <!-- Theme before paint: dark (negative) unless the visitor chose light (print) -->
   <script>if (localStorage.theme === 'light') document.documentElement.classList.remove('dark');</script>
 
-  <meta name="description" content="Eighteen film frames of Warsaw’s parks as autumn burns through them: every photo is a falling leaf.">
+  <meta name="description" content="Seventeen film frames of Warsaw’s parks as autumn burns through them: every photo is a falling leaf.">
   <meta name="author" content="Claudio Santoro">
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#121524">
@@ -16,7 +16,7 @@
   <link rel="alternate" hreflang="en" href="https://claudiosantoro.dev/en/fotografia/autumness.html">
   <link rel="alternate" hreflang="x-default" href="https://claudiosantoro.dev/fotografia/autumness.html">
   <meta property="og:title" content="Autumness — Claudio Santoro">
-  <meta property="og:description" content="Eighteen film frames of Warsaw’s parks as autumn burns through them: every photo is a falling leaf.">
+  <meta property="og:description" content="Seventeen film frames of Warsaw’s parks as autumn burns through them: every photo is a falling leaf.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://claudiosantoro.dev/en/fotografia/autumness.html">
   <meta property="og:image" content="https://claudiosantoro.dev/assets/foto/og-autumness.jpg">
@@ -30,7 +30,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../home.css?v=20261211">
+  <link rel="stylesheet" href="../../home.css?v=20261212">
+  <script type="importmap">{"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" crossorigin>
 </head>
 <body>
   <a class="skip" href="#foto">Skip to the photos</a>
@@ -57,11 +59,14 @@
   <main class="photo-page sp" data-project="autumness">
     <header class="section sp-head">
       <a class="back-link" href="../fotografia.html">← Photography</a>
-      <p class="sp-meta mono">04 / 04 · Warsaw · autumn 2024 · Yashica FX-D Quartz, film · 18 photos</p>
+      <p class="sp-meta mono">04 / 04 · Warsaw · autumn 2024 · Yashica FX-D Quartz, film · 17 photos</p>
       <h1 class="sp-title">Autumness</h1>
     </header>
+    <div class="sp-stage leaf-stage" id="stage" aria-hidden="true">
+      <div class="leaf-sticky"><canvas class="leaf-canvas"></canvas></div>
+    </div>
     <section class="section sp-text">
-      <p>Autumness is not a word you will find in the dictionary. It is the title of eighteen film frames, shot in Warsaw’s parks while autumn was burning through them: the gold of the horse chestnuts, the red of the sumac and the ivy on the walls, the water of the canals filling up with leaves.</p>
+      <p>Autumness is not a word you will find in the dictionary. It is the title of seventeen film frames, shot in Warsaw’s parks while autumn was burning through them: the gold of the horse chestnuts, the red of the sumac and the ivy on the walls, the water of the canals filling up with leaves.</p>
       <p>Every photo is a leaf: a moment of colour that comes loose, falls and settles with the others. At the end someone rides away on a bicycle down a road covered in leaves, and the season goes with them.</p>
     </section>
     <section class="section sp-roll" id="foto" data-roll aria-label="The photos">
@@ -90,52 +95,48 @@
         <figcaption><span class="mono sp-no">06</span><span class="mono sp-exif">Yashica FX-D Quartz · 50mm · film</span></figcaption>
       </figure>
       <figure class="sp-frame" id="f-07">
-        <button class="shot" data-full="../../assets/foto/ritratto-autunno-1920.webp" data-place="Autumness · Warsaw" data-exif="Yashica FX-D Quartz · 50mm · film"><img src="../../assets/foto/ritratto-autunno-960.webp" srcset="../../assets/foto/ritratto-autunno-480.webp 480w, ../../assets/foto/ritratto-autunno-960.webp 960w, ../../assets/foto/ritratto-autunno-1920.webp 1920w" sizes="(max-width: 760px) 100vw, 64rem" alt="Portrait of a girl with glasses holding a coffee along an avenue" loading="lazy" width="960" height="636"></button>
-        <figcaption><span class="mono sp-no">07</span><span class="sp-note">The only face in the series: autumn seen by someone passing through it.</span><span class="mono sp-exif">Yashica FX-D Quartz · 50mm · film</span></figcaption>
+        <button class="shot" data-full="../../assets/foto/acero-rosso-1920.webp" data-place="Autumness · Warsaw" data-exif="Yashica FX-D Quartz · 50mm · film"><img src="../../assets/foto/acero-rosso-960.webp" srcset="../../assets/foto/acero-rosso-480.webp 480w, ../../assets/foto/acero-rosso-960.webp 960w, ../../assets/foto/acero-rosso-1920.webp 1920w" sizes="(max-width: 760px) 100vw, 64rem" alt="A fiery red tree crown in front of a building" loading="lazy" width="960" height="636"></button>
+        <figcaption><span class="mono sp-no">07</span><span class="mono sp-exif">Yashica FX-D Quartz · 50mm · film</span></figcaption>
       </figure>
       <figure class="sp-frame" id="f-08">
-        <button class="shot" data-full="../../assets/foto/acero-rosso-1920.webp" data-place="Autumness · Warsaw" data-exif="Yashica FX-D Quartz · 50mm · film"><img src="../../assets/foto/acero-rosso-960.webp" srcset="../../assets/foto/acero-rosso-480.webp 480w, ../../assets/foto/acero-rosso-960.webp 960w, ../../assets/foto/acero-rosso-1920.webp 1920w" sizes="(max-width: 760px) 100vw, 64rem" alt="A fiery red tree crown in front of a building" loading="lazy" width="960" height="636"></button>
+        <button class="shot" data-full="../../assets/foto/parco-autunno-1920.webp" data-place="Autumness · Warsaw" data-exif="Yashica FX-D Quartz · 50mm · film"><img src="../../assets/foto/parco-autunno-960.webp" srcset="../../assets/foto/parco-autunno-480.webp 480w, ../../assets/foto/parco-autunno-960.webp 960w, ../../assets/foto/parco-autunno-1920.webp 1920w" sizes="(max-width: 760px) 100vw, 64rem" alt="A path between tall trees and yellow leaves, with benches" loading="lazy" width="960" height="636"></button>
         <figcaption><span class="mono sp-no">08</span><span class="mono sp-exif">Yashica FX-D Quartz · 50mm · film</span></figcaption>
       </figure>
       <figure class="sp-frame" id="f-09">
-        <button class="shot" data-full="../../assets/foto/parco-autunno-1920.webp" data-place="Autumness · Warsaw" data-exif="Yashica FX-D Quartz · 50mm · film"><img src="../../assets/foto/parco-autunno-960.webp" srcset="../../assets/foto/parco-autunno-480.webp 480w, ../../assets/foto/parco-autunno-960.webp 960w, ../../assets/foto/parco-autunno-1920.webp 1920w" sizes="(max-width: 760px) 100vw, 64rem" alt="A path between tall trees and yellow leaves, with benches" loading="lazy" width="960" height="636"></button>
+        <button class="shot" data-full="../../assets/foto/belweder-autunno-1920.webp" data-place="Autumness · Warsaw" data-exif="Yashica FX-D Quartz · 50mm · film"><img src="../../assets/foto/belweder-autunno-960.webp" srcset="../../assets/foto/belweder-autunno-480.webp 480w, ../../assets/foto/belweder-autunno-960.webp 960w, ../../assets/foto/belweder-autunno-1920.webp 1920w" sizes="(max-width: 760px) 100vw, 64rem" alt="Belweder between orange trees, reflected in the canal" loading="lazy" width="960" height="636"></button>
         <figcaption><span class="mono sp-no">09</span><span class="mono sp-exif">Yashica FX-D Quartz · 50mm · film</span></figcaption>
       </figure>
       <figure class="sp-frame" id="f-10">
-        <button class="shot" data-full="../../assets/foto/belweder-autunno-1920.webp" data-place="Autumness · Warsaw" data-exif="Yashica FX-D Quartz · 50mm · film"><img src="../../assets/foto/belweder-autunno-960.webp" srcset="../../assets/foto/belweder-autunno-480.webp 480w, ../../assets/foto/belweder-autunno-960.webp 960w, ../../assets/foto/belweder-autunno-1920.webp 1920w" sizes="(max-width: 760px) 100vw, 64rem" alt="Belweder between orange trees, reflected in the canal" loading="lazy" width="960" height="636"></button>
+        <button class="shot" data-full="../../assets/foto/foglie-gialle-1920.webp" data-place="Autumness · Warsaw" data-exif="Yashica FX-D Quartz · 50mm · film"><img src="../../assets/foto/foglie-gialle-960.webp" srcset="../../assets/foto/foglie-gialle-480.webp 480w, ../../assets/foto/foglie-gialle-960.webp 960w, ../../assets/foto/foglie-gialle-1920.webp 1920w" sizes="(max-width: 760px) 100vw, 64rem" alt="Yellow horse chestnut leaves backlit" loading="lazy" width="960" height="636"></button>
         <figcaption><span class="mono sp-no">10</span><span class="mono sp-exif">Yashica FX-D Quartz · 50mm · film</span></figcaption>
       </figure>
       <figure class="sp-frame" id="f-11">
-        <button class="shot" data-full="../../assets/foto/foglie-gialle-1920.webp" data-place="Autumness · Warsaw" data-exif="Yashica FX-D Quartz · 50mm · film"><img src="../../assets/foto/foglie-gialle-960.webp" srcset="../../assets/foto/foglie-gialle-480.webp 480w, ../../assets/foto/foglie-gialle-960.webp 960w, ../../assets/foto/foglie-gialle-1920.webp 1920w" sizes="(max-width: 760px) 100vw, 64rem" alt="Yellow horse chestnut leaves backlit" loading="lazy" width="960" height="636"></button>
+        <button class="shot" data-full="../../assets/foto/belweder-alberi-1920.webp" data-place="Autumness · Warsaw" data-exif="Yashica FX-D Quartz · 50mm · film"><img src="../../assets/foto/belweder-alberi-960.webp" srcset="../../assets/foto/belweder-alberi-480.webp 480w, ../../assets/foto/belweder-alberi-960.webp 960w, ../../assets/foto/belweder-alberi-1920.webp 1920w" sizes="(max-width: 760px) 100vw, 64rem" alt="Belweder in the distance between red and green trees, reflected in a canal" loading="lazy" width="960" height="636"></button>
         <figcaption><span class="mono sp-no">11</span><span class="mono sp-exif">Yashica FX-D Quartz · 50mm · film</span></figcaption>
       </figure>
       <figure class="sp-frame" id="f-12">
-        <button class="shot" data-full="../../assets/foto/belweder-alberi-1920.webp" data-place="Autumness · Warsaw" data-exif="Yashica FX-D Quartz · 50mm · film"><img src="../../assets/foto/belweder-alberi-960.webp" srcset="../../assets/foto/belweder-alberi-480.webp 480w, ../../assets/foto/belweder-alberi-960.webp 960w, ../../assets/foto/belweder-alberi-1920.webp 1920w" sizes="(max-width: 760px) 100vw, 64rem" alt="Belweder in the distance between red and green trees, reflected in a canal" loading="lazy" width="960" height="636"></button>
+        <button class="shot" data-full="../../assets/foto/viale-stagno-1920.webp" data-place="Autumness · Warsaw" data-exif="Yashica FX-D Quartz · 50mm · film"><img src="../../assets/foto/viale-stagno-960.webp" srcset="../../assets/foto/viale-stagno-480.webp 480w, ../../assets/foto/viale-stagno-960.webp 960w, ../../assets/foto/viale-stagno-1920.webp 1920w" sizes="(max-width: 760px) 100vw, 64rem" alt="Autumn trees on the bank of a pond, with a person walking" loading="lazy" width="960" height="636"></button>
         <figcaption><span class="mono sp-no">12</span><span class="mono sp-exif">Yashica FX-D Quartz · 50mm · film</span></figcaption>
       </figure>
       <figure class="sp-frame" id="f-13">
-        <button class="shot" data-full="../../assets/foto/viale-stagno-1920.webp" data-place="Autumness · Warsaw" data-exif="Yashica FX-D Quartz · 50mm · film"><img src="../../assets/foto/viale-stagno-960.webp" srcset="../../assets/foto/viale-stagno-480.webp 480w, ../../assets/foto/viale-stagno-960.webp 960w, ../../assets/foto/viale-stagno-1920.webp 1920w" sizes="(max-width: 760px) 100vw, 64rem" alt="Autumn trees on the bank of a pond, with a person walking" loading="lazy" width="960" height="636"></button>
+        <button class="shot" data-full="../../assets/foto/edera-finestra-1920.webp" data-place="Autumness · Warsaw" data-exif="Yashica FX-D Quartz · 50mm · film"><img src="../../assets/foto/edera-finestra-960.webp" srcset="../../assets/foto/edera-finestra-480.webp 480w, ../../assets/foto/edera-finestra-960.webp 960w, ../../assets/foto/edera-finestra-1920.webp 1920w" sizes="(max-width: 760px) 100vw, 64rem" alt="Red ivy falling over a window in a pale wall" loading="lazy" width="960" height="636"></button>
         <figcaption><span class="mono sp-no">13</span><span class="mono sp-exif">Yashica FX-D Quartz · 50mm · film</span></figcaption>
       </figure>
       <figure class="sp-frame" id="f-14">
-        <button class="shot" data-full="../../assets/foto/edera-finestra-1920.webp" data-place="Autumness · Warsaw" data-exif="Yashica FX-D Quartz · 50mm · film"><img src="../../assets/foto/edera-finestra-960.webp" srcset="../../assets/foto/edera-finestra-480.webp 480w, ../../assets/foto/edera-finestra-960.webp 960w, ../../assets/foto/edera-finestra-1920.webp 1920w" sizes="(max-width: 760px) 100vw, 64rem" alt="Red ivy falling over a window in a pale wall" loading="lazy" width="960" height="636"></button>
+        <button class="shot" data-full="../../assets/foto/albero-giallo-1920.webp" data-place="Autumness · Warsaw" data-exif="Yashica FX-D Quartz · 50mm · film"><img src="../../assets/foto/albero-giallo-960.webp" srcset="../../assets/foto/albero-giallo-480.webp 480w, ../../assets/foto/albero-giallo-960.webp 960w, ../../assets/foto/albero-giallo-1920.webp 1920w" sizes="(max-width: 760px) 100vw, 64rem" alt="A low-branched tree covered in yellow leaves in a park" loading="lazy" width="960" height="636"></button>
         <figcaption><span class="mono sp-no">14</span><span class="mono sp-exif">Yashica FX-D Quartz · 50mm · film</span></figcaption>
       </figure>
       <figure class="sp-frame" id="f-15">
-        <button class="shot" data-full="../../assets/foto/albero-giallo-1920.webp" data-place="Autumness · Warsaw" data-exif="Yashica FX-D Quartz · 50mm · film"><img src="../../assets/foto/albero-giallo-960.webp" srcset="../../assets/foto/albero-giallo-480.webp 480w, ../../assets/foto/albero-giallo-960.webp 960w, ../../assets/foto/albero-giallo-1920.webp 1920w" sizes="(max-width: 760px) 100vw, 64rem" alt="A low-branched tree covered in yellow leaves in a park" loading="lazy" width="960" height="636"></button>
+        <button class="shot" data-full="../../assets/foto/ruscello-autunno-1920.webp" data-place="Autumness · Warsaw" data-exif="Yashica FX-D Quartz · 50mm · film"><img src="../../assets/foto/ruscello-autunno-960.webp" srcset="../../assets/foto/ruscello-autunno-480.webp 480w, ../../assets/foto/ruscello-autunno-960.webp 960w, ../../assets/foto/ruscello-autunno-1920.webp 1920w" sizes="(max-width: 760px) 100vw, 64rem" alt="Stream reflecting the sky between banks of orange leaves" loading="lazy" width="960" height="636"></button>
         <figcaption><span class="mono sp-no">15</span><span class="mono sp-exif">Yashica FX-D Quartz · 50mm · film</span></figcaption>
       </figure>
       <figure class="sp-frame" id="f-16">
-        <button class="shot" data-full="../../assets/foto/ruscello-autunno-1920.webp" data-place="Autumness · Warsaw" data-exif="Yashica FX-D Quartz · 50mm · film"><img src="../../assets/foto/ruscello-autunno-960.webp" srcset="../../assets/foto/ruscello-autunno-480.webp 480w, ../../assets/foto/ruscello-autunno-960.webp 960w, ../../assets/foto/ruscello-autunno-1920.webp 1920w" sizes="(max-width: 760px) 100vw, 64rem" alt="Stream reflecting the sky between banks of orange leaves" loading="lazy" width="960" height="636"></button>
+        <button class="shot" data-full="../../assets/foto/chioma-gialla-1920.webp" data-place="Autumness · Warsaw" data-exif="Yashica FX-D Quartz · 50mm · film"><img src="../../assets/foto/chioma-gialla-960.webp" srcset="../../assets/foto/chioma-gialla-480.webp 480w, ../../assets/foto/chioma-gialla-960.webp 960w, ../../assets/foto/chioma-gialla-1920.webp 1920w" sizes="(max-width: 760px) 100vw, 64rem" alt="Dark trunk and yellow leaves seen from below" loading="lazy" width="960" height="636"></button>
         <figcaption><span class="mono sp-no">16</span><span class="mono sp-exif">Yashica FX-D Quartz · 50mm · film</span></figcaption>
       </figure>
       <figure class="sp-frame" id="f-17">
-        <button class="shot" data-full="../../assets/foto/chioma-gialla-1920.webp" data-place="Autumness · Warsaw" data-exif="Yashica FX-D Quartz · 50mm · film"><img src="../../assets/foto/chioma-gialla-960.webp" srcset="../../assets/foto/chioma-gialla-480.webp 480w, ../../assets/foto/chioma-gialla-960.webp 960w, ../../assets/foto/chioma-gialla-1920.webp 1920w" sizes="(max-width: 760px) 100vw, 64rem" alt="Dark trunk and yellow leaves seen from below" loading="lazy" width="960" height="636"></button>
-        <figcaption><span class="mono sp-no">17</span><span class="mono sp-exif">Yashica FX-D Quartz · 50mm · film</span></figcaption>
-      </figure>
-      <figure class="sp-frame" id="f-18">
         <button class="shot" data-full="../../assets/foto/bici-autunno-1920.webp" data-place="Autumness · Warsaw" data-exif="Yashica FX-D Quartz · 50mm · film"><img src="../../assets/foto/bici-autunno-960.webp" srcset="../../assets/foto/bici-autunno-480.webp 480w, ../../assets/foto/bici-autunno-960.webp 960w, ../../assets/foto/bici-autunno-1920.webp 1920w" sizes="(max-width: 760px) 100vw, 64rem" alt="A cyclist with a red backpack on a leaf-covered road" loading="lazy" width="960" height="636"></button>
-        <figcaption><span class="mono sp-no">18</span><span class="sp-note">The last leaf: someone rides away, and the season goes with them.</span><span class="mono sp-exif">Yashica FX-D Quartz · 50mm · film</span></figcaption>
+        <figcaption><span class="mono sp-no">17</span><span class="mono sp-exif">Yashica FX-D Quartz · 50mm · film</span></figcaption>
       </figure>
     </section>
     <nav class="section sp-next" aria-label="Other projects">
@@ -159,6 +160,7 @@
     <span class="mono">Shot in Sicily, Warsaw and Vienna</span>
   </footer>
 
-  <script src="../../site.js?v=20261211" defer></script>
+  <script src="../../site.js?v=20261212" defer></script>
+  <script type="module" src="../../fotografia/autumness.js?v=20261212"></script>
 </body>
 </html>

@@ -660,6 +660,11 @@ html:not(.dark) .pcard-meta, html:not(.dark) .sp-meta { color: var(--fg-2); }
 .chain-note.is-on { opacity: 1; transform: none; }
 .chain-end { inset: 0; display: grid; place-items: center; padding: var(--gutter); text-align: center; font-weight: 800; font-size: clamp(2.1rem, 5.5vw, 4.75rem); line-height: .98; font-variation-settings: 'wdth' 68; text-wrap: balance; opacity: 0; filter: blur(8px); transition: opacity 1.4s var(--ease-out), filter 1.4s var(--ease-out); }
 .chain-end.is-on { opacity: 1; filter: none; }
+/* Autumness: the photos are the leaves of one crown; scrolling, autumn passes and they fall into a heap */
+.leaf-stage { position: relative; height: 900vh; background: #3a2a10; }
+.leaf-stage.is-dead { display: none; }
+.leaf-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.leaf-canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; }
 /* Tears in rain: a fogged window in the rain; six of the drops are tears with a photo inside */
 .rain-stage { position: relative; height: 700vh; background: #0a0c14; }
 .rain-stage.is-dead { display: none; }

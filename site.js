@@ -13,6 +13,7 @@ document.querySelector('.theme-btn')?.addEventListener('click', () => {
 /* ── Nav: solid after the hero, mobile menu ── */
 const nav = document.querySelector('.nav');
 const hero = document.querySelector('.hero');
+const more = document.querySelector('.shot-more'); // last frame of the home roll: the way to the photography page
 if (hero) new IntersectionObserver(([e]) => nav.classList.toggle('is-solid', !e.isIntersecting), { rootMargin: '-80px 0px 0px' }).observe(hero);
 const menuBtn = document.querySelector('.menu-btn');
 const setMenu = (open) => { nav.classList.toggle('is-open', open); menuBtn.setAttribute('aria-expanded', open); };
@@ -29,7 +30,6 @@ if (hero) {
     exif: hero.querySelector('.hud-exif'),
   };
   const shutterBtn = hero.querySelector('.shutter');
-  const photoLink = document.querySelector('.shot-more'); // the photography page, same link as the film strip
   let current = 0, busy = false, timer, manual = 0;
 
   const load = (img) => { if (img.dataset.srcset) { img.srcset = img.dataset.srcset; delete img.dataset.srcset; } };
@@ -65,9 +65,9 @@ if (hero) {
   function handShot(x, y) {
     if (busy) return;
     shoot(x, y);
-    if (++manual >= 3 && photoLink) { setTimeout(() => { location.href = photoLink.href; }, reduced ? 0 : 140); return; }
+    if (++manual >= 3 && more) { setTimeout(() => { location.href = more.href; }, reduced ? 0 : 140); return; }
     autoplay();
-    if (manual === 2 && photoLink) shutterBtn.setAttribute('aria-label', photoLink.textContent.trim());
+    if (manual === 2 && more) shutterBtn.setAttribute('aria-label', more.textContent.trim());
   }
 
   function autoplay() {
@@ -167,9 +167,8 @@ if (timeline) {
 }
 
 /* ── Film strip (home): two winds, then the next one opens the photography page ── */
-const strip = document.querySelector('.strip');
-if (strip) {
-  const more = strip.querySelector('.shot-more');
+if (more) {
+  const strip = more.closest('.strip');
   const nextBtn = document.querySelector('[data-strip="1"]');
   const nextLabel = nextBtn.getAttribute('aria-label');
   let winds = 0;
@@ -185,8 +184,9 @@ if (strip) {
 
 /* ── Lightbox: opens from the frame, swipes, keeps the count ── */
 const box = document.querySelector('.lightbox');
-const shots = [...document.querySelectorAll('button.shot')];
-if (box && shots.length) {
+const allShots = [...document.querySelectorAll('button.shot')];
+if (box && allShots.length) {
+  let shots = allShots; // the roll being viewed: the lightbox pages within one strip or project
   const img = box.querySelector('img');
   const chrome = box.querySelectorAll('figcaption, .lb-nav, .lightbox-close');
   const ease = 'cubic-bezier(.2, .8, .2, 1)'; // close to a critically damped spring: no overshoot
@@ -257,7 +257,10 @@ if (box && shots.length) {
     else img.animate([{ transform: `translateX(${dir * 60}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: ease });
   }
 
-  shots.forEach((s, i) => s.addEventListener('click', () => openAt(i)));
+  allShots.forEach(s => s.addEventListener('click', () => {
+    shots = [...s.parentElement.querySelectorAll('button.shot')];
+    openAt(shots.indexOf(s));
+  }));
   box.querySelector('.lightbox-close').addEventListener('click', close);
   box.querySelector('.lb-prev').addEventListener('click', () => go(-1));
   box.querySelector('.lb-next').addEventListener('click', () => go(1));

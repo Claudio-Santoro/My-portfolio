@@ -602,21 +602,29 @@ html:not(.dark) .hud { color: #6FE3E8; }
   .iris { transition-duration: .01ms !important; }
 }
 
-/* ══════════════ PHOTOGRAPHY PAGE: contact sheet ══════════════ */
+/* ══════════════ PHOTOGRAPHY PAGE: projects ══════════════ */
 .photo-page { padding-top: clamp(5rem, 10vh, 7rem); }
 .photo-head { padding-top: clamp(.5rem, 3vw, 2rem); padding-bottom: 0; } /* .photo-page already clears the fixed nav */
 .back-link { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: clamp(1.25rem, 4vw, 2rem); font: .8rem/1.4 var(--mono); color: var(--fg-2); text-decoration: none; transition: color .2s; }
 .back-link:hover { color: var(--ember); }
 .photo-head .section-title { margin-bottom: 1.5rem; }
-.photo-body { padding-top: clamp(2rem, 4vw, 3rem); }
-.sheet {
-  display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+.photo-intro p + p { margin-top: 1rem; }
+.photo-body { padding-top: clamp(1rem, 3vw, 2rem); }
+/* one project = a header, then its roll laid out as a contact sheet */
+.series + .series { margin-top: clamp(4.5rem, 10vw, 8rem); }
+.series-head { display: grid; gap: .9rem; max-width: 44rem; margin-bottom: clamp(1.5rem, 3vw, 2.25rem); border-top: 1px solid var(--line); padding-top: 1.25rem; }
+.series-meta { color: var(--neon); }
+html:not(.dark) .series-meta { color: var(--fg-2); }
+.series-title { font-weight: 800; line-height: .95; letter-spacing: -0.01em; font-size: clamp(2.2rem, 5.5vw, 4.25rem); font-variation-settings: 'wdth' 70; }
+.series-quote { margin: 0; padding-left: 1rem; border-left: 2px solid var(--ember); font-style: italic; font-size: clamp(1.05rem, 1.6vw, 1.25rem); line-height: 1.45; color: var(--fg); }
+.series-text { color: var(--fg-2); font-size: 1.02rem; }
+.series-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
   padding: 30px 6px; background: #0b0c12;
   --holes: repeating-linear-gradient(90deg, transparent 0 10px, #2b2d38 10px 22px, transparent 22px 30px);
   background-image: var(--holes), var(--holes);
   background-size: 100% 9px, 100% 9px; background-position: 0 9px, 0 calc(100% - 9px); background-repeat: repeat-x;
 }
-.sheet .shot { height: auto; scroll-snap-align: none; }
-.sheet .shot img, .sheet .shot img.tall { width: 100%; height: auto; aspect-ratio: 3 / 2; display: block; }
-.sheet .shot .edge { white-space: nowrap; }
-@media (max-width: 760px) { .sheet { grid-template-columns: 1fr 1fr; } }
+.series-grid .shot { height: auto; scroll-snap-align: none; }
+.series-grid .shot img { width: 100%; height: auto; aspect-ratio: 3 / 2; display: block; }
+@media (max-width: 760px) { .series-grid { grid-template-columns: 1fr 1fr; } }

@@ -122,7 +122,7 @@ function init() {
     sun.intensity = 1.6 - p * 0.9; sun.color.setHSL(0.1, 0.8, 0.75 - p * 0.15);
 
     leaves.forEach((l, i) => {
-      const start = 0.04 + (i / N) * 0.8, f = Math.min(1, Math.max(0, (p - start) / 0.11)); // its turn to fall, then the fall
+      const start = 0.03 + (i / N) * 0.74, f = Math.min(1, Math.max(0, (p - start) / 0.14)); // its turn to fall, then the fall; falls overlap
       const m = l.mesh;
       if (f <= 0) { // still on the tree, moved by the wind
         const w = Math.sin(time * 1.3 + l.phase) * 0.06;

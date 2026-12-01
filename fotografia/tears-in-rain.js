@@ -1,6 +1,6 @@
 // "Tears in rain": a fogged window over Warsaw at night. Hundreds of raindrops refract the city and hide nothing;
 // six of them are tears, and inside each one is a photo. Hold a tear (pointer or finger) and it stops; let it go
-// and it runs down the glass, melts into an ordinary drop and the photo is gone. Wiping the glass clears it for a while.
+// and it runs down the glass like any other drop and is gone. Wiping the glass clears it for a while.
 const stage = document.getElementById('stage');
 const fail = () => stage.classList.add('is-dead');
 
@@ -70,12 +70,15 @@ function init() {
         vec3 col = base;
         if (w.a > .02) {
           vec2 n = (w.rg - .5) * 2.;
-          vec3 inside = texture2D(uBg, cover(vUv - n * .09), .5).rgb * 1.08; // a lens: the city, sharp and upside down
-          float spec = pow(max(0., dot(normalize(vec3(n.x, -n.y, w.b + .2)), normalize(vec3(-.35, .55, 1.)))), 28.);
-          float rim = smoothstep(.55, .05, w.b);
-          inside = mix(inside, inside * .35, rim) + spec * .55;
-          col = mix(base, inside, smoothstep(.05, .5, w.a));
+          vec3 inside = texture2D(uBg, cover(vUv - n * .14), 0.).rgb;      // a lens: the city, sharp and upside down
+          inside = pow(inside, vec3(.9)) * 1.12;
+          float spec = pow(max(0., dot(normalize(vec3(n.x, -n.y, w.b + .15)), normalize(vec3(-.35, .55, 1.)))), 36.);
+          float rim = smoothstep(.5, .02, w.b);                                 // the thin edge bends light away: dark
+          inside = mix(inside, base * .3, rim * .85) + spec * .7;
+          col = mix(base, inside, smoothstep(.04, .45, w.a));
         }
+        float shade = texture2D(uWater, vUv + vec2(.0012, .0035)).a;             // each drop shades the glass just below it
+        col *= 1. - .22 * shade * (1. - w.a);
         col *= 1. - uDark * .6;
         gl_FragColor = vec4(col, 1.);
       }`,
@@ -85,10 +88,10 @@ function init() {
   // ---------- the six tears ----------
   const tearMat = (tex) => new THREE.ShaderMaterial({
     transparent: true, depthTest: false,
-    uniforms: { uPhoto: { value: tex }, uAspect: { value: 1.5 }, uFade: { value: 0 }, uLight: { value: 0 } },
+    uniforms: { uPhoto: { value: tex }, uAspect: { value: 1.5 }, uLight: { value: 0 } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
     fragmentShader: `
-      uniform sampler2D uPhoto; uniform float uAspect, uFade, uLight; varying vec2 vUv;
+      uniform sampler2D uPhoto; uniform float uAspect, uLight; varying vec2 vUv;
       void main() {
         vec2 p = vUv * 2. - 1.; float r = length(p);
         if (r > 1.) discard;
@@ -101,7 +104,7 @@ function init() {
         vec3 col = photo * (.9 + .15 * nz + uLight * .12);
         col = mix(col, col * .45, rim) + spec * .55;
         float edge = 1. - smoothstep(.96, 1., r);
-        gl_FragColor = vec4(col, edge * (1. - uFade));
+        gl_FragColor = vec4(col, edge);
       }`,
   });
   const tears = buttons.map((b, i) => {
@@ -111,7 +114,7 @@ function init() {
     mat.uniforms.uAspect.value = +img.getAttribute('width') / +img.getAttribute('height');
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat);
     mesh.visible = false; scene.add(mesh);
-    return { i, mesh, mat, state: 'wait', x: 0, y: 0, r: 0, vy: 0, held: false, grow: 0, fade: 0, at: 0.05 + i * 0.12 };
+    return { i, mesh, mat, state: 'wait', x: 0, y: 0, r: 0, held: false, grow: 0, at: 0.05 + i * 0.12 };
   });
 
   // ---------- rain ----------
@@ -127,53 +130,73 @@ function init() {
     for (let k = 0; k < (W * H) / (mobile ? 700 : 520); k++) sprinkle();
     waterTex.dispose(); wipeTex.dispose(); // new canvas size: let three re-upload
   }
-  const sprinkle = () => drawDrop(sctx, Math.random() * still.width, Math.random() * still.height, (0.6 + Math.random() ** 3 * 2.6) * SCALE * 2);
+  // condensation: many tiny droplets, a few larger ones
+  const sprinkle = () => drawDrop(sctx, Math.random() * still.width, Math.random() * still.height, (0.35 + Math.random() ** 4 * 2.4) * SCALE * 2);
 
   function spawnBig() {
-    const r = (2.5 + Math.random() ** 2 * 7) * SCALE * 2;
-    big.push({ x: Math.random() * water.width, y: Math.random() * water.height * 0.9, r, vy: 0, stuck: 30 + Math.random() * 200, trail: 0 });
+    const r = (1.6 + Math.random() ** 2.5 * 6.5) * SCALE * 2;
+    big.push({ x: Math.random() * water.width, y: Math.random() * water.height * 0.95, r, vy: 0, stuck: 0.4 + Math.random() * 4, trail: 0, seed: Math.random() * 9, grow: 0 });
+  }
+
+  // one physics for every drop that runs, tears included (canvas px, seconds)
+  const MIN_RUN = 2.6 * SCALE * 2; // smaller than this, surface tension holds it
+  function slide(d, dt) {
+    if (d.stuck > 0) { d.stuck -= dt; return 0; }
+    const pull = Math.max(0, d.r - MIN_RUN) * 26 * (d.heavy || 1);
+    d.vy = Math.min((d.vy + pull * dt) * 0.99, 320 * SCALE * (d.heavy || 1));
+    if (Math.random() < 0.012) d.vy *= 0.3;                      // it catches on the glass, then lets go
+    const dy = d.vy * dt;
+    d.y += dy;
+    d.x += Math.sin(d.y * 0.045 + d.seed) * dy * 0.12;           // never quite straight
+    return dy;
+  }
+  // what a running drop leaves behind: a clear streak through the fog, the droplets eaten, a few new ones
+  function trace(d, dy) {
+    if (dy <= 0.05) return;
+    sctx.globalCompositeOperation = 'destination-out';
+    drawDrop(sctx, d.x, d.y, d.r * 0.95);
+    sctx.globalCompositeOperation = 'source-over';
+    cctx.strokeStyle = 'rgba(255,255,255,0.5)'; cctx.lineCap = 'round'; cctx.lineWidth = d.r * 1.25;
+    cctx.beginPath(); cctx.moveTo(d.x, d.y - dy - d.r * 0.3); cctx.lineTo(d.x, d.y - d.r * 0.3); cctx.stroke();
+    d.trail += dy;
+    if (d.trail > d.r * 1.1) {
+      d.trail = 0;
+      if (Math.random() < 0.8) drawDrop(sctx, d.x + (Math.random() - 0.5) * d.r * 0.3, d.y - d.r * 1.15, d.r * (0.16 + Math.random() * 0.2));
+    }
+  }
+  // a running drop is a tear shape: a round belly and a narrower tail above it
+  function drawRunner(ctx, x, y, r, vy) {
+    const st = Math.min(0.45, vy / (r * 28));
+    drawDrop(ctx, x, y, r, 1 + st);
+    if (st > 0.08) drawDrop(ctx, x, y - r * (1 + st) * 0.75, r * 0.55, 1 + st);
   }
 
   function stepRain(dt) {
     const sw = water.width, sh = water.height;
-    if (Math.random() < intensity * 0.9) spawnBig();
-    for (let k = 0; k < 6 * intensity; k++) sprinkle();
-    sctx.globalCompositeOperation = 'destination-out';
-    for (const d of big) {
-      if (d.stuck > 0) { d.stuck -= dt * 60; continue; }
-      // heavier drops slide; they stop and start, like real ones
-      d.vy = Math.min(d.vy + (d.r / 6) * 0.06 * dt * 60, d.r * 0.5);
-      if (Math.random() < 0.02) d.vy *= 0.2;
-      d.y += d.vy * dt * 60; d.x += (Math.random() - 0.5) * 0.4;
-      drawDrop(sctx, d.x, d.y, d.r * 0.9);                      // it eats the droplets on its way
-      d.trail += d.vy;
-      if (d.trail > d.r * 1.4 && d.r > 3) { d.trail = 0; trailDrops.push([d.x + (Math.random() - 0.5) * 2, d.y - d.r, d.r * (0.2 + Math.random() * 0.2)]); }
-    }
-    sctx.globalCompositeOperation = 'source-over';
-    for (const t of trailDrops) drawDrop(sctx, ...t);
-    trailDrops.length = 0;
-    // merge drops that touch
+    if (Math.random() < intensity * 0.7) spawnBig();
+    for (let k = 0; k < 10 * intensity; k++) sprinkle();
+    for (const d of big) { d.grow = Math.min(1, d.grow + dt * 6); trace(d, slide(d, dt)); }
+    // drops that touch become one, and a heavier drop runs
     big.sort((a, b) => a.y - b.y);
-    for (let a = 0; a < big.length; a++) for (let b = a + 1; b < Math.min(big.length, a + 12); b++) {
+    for (let a = 0; a < big.length; a++) for (let b = a + 1; b < Math.min(big.length, a + 14); b++) {
       const A = big[a], B = big[b];
       if (A.dead || B.dead) continue;
-      if (Math.hypot(A.x - B.x, A.y - B.y) < (A.r + B.r) * 0.75) {
+      if (Math.hypot(A.x - B.x, A.y - B.y) < (A.r + B.r) * 0.8) {
         const keep = A.r > B.r ? A : B, lose = keep === A ? B : A;
-        keep.r = Math.cbrt(keep.r ** 3 + lose.r ** 3); keep.stuck = 0; lose.dead = true;
+        keep.r = Math.min(Math.cbrt(keep.r ** 3 + lose.r ** 3), 11 * SCALE * 2); keep.stuck = 0; keep.vy = Math.max(keep.vy, lose.vy); lose.dead = true;
       }
     }
-    big.forEach(d => { if (d.r > 9 * SCALE * 2) d.stuck = 0; }); // a drop too heavy to hold runs
-    big = big.filter(d => !d.dead && d.y - d.r < sh && d.r < 15 * SCALE * 2);
-    if (big.length > (mobile ? 90 : 160)) big.splice(0, big.length - (mobile ? 90 : 160));
+    big = big.filter(d => !d.dead && d.y - d.r * 2 < sh);
+    const cap = mobile ? 110 : 200;
+    if (big.length > cap) big.splice(0, big.length - cap);
 
     wctx.clearRect(0, 0, sw, sh);
     wctx.drawImage(still, 0, 0);
-    for (const d of big) drawDrop(wctx, d.x, d.y, d.r, 1 + Math.min(0.3, d.vy / d.r));
-    // fog slowly comes back where it was wiped
-    cctx.globalCompositeOperation = 'destination-out'; cctx.fillStyle = 'rgba(0,0,0,0.012)'; cctx.fillRect(0, 0, sw, sh);
+    for (const d of big) drawRunner(wctx, d.x, d.y, d.r * d.grow, d.vy);
+    // fog slowly comes back over streaks and wiped glass
+    cctx.globalCompositeOperation = 'destination-out'; cctx.fillStyle = 'rgba(0,0,0,0.01)'; cctx.fillRect(0, 0, sw, sh);
     cctx.globalCompositeOperation = 'source-over';
   }
-  const trailDrops = [];
 
   // ---------- pointer: wipe the glass, hold a tear ----------
   let last = null, hover = null;
@@ -203,35 +226,30 @@ function init() {
     if (t) buttons[t.i].dispatchEvent(new Event('scene-open'));
   });
 
-  // ---------- tears ----------
-  const tearR = () => (mobile ? Math.min(W * 0.14, 54) : Math.min(W * 0.05, 76));
+  // ---------- tears: drops like the others, with a photo inside ----------
+  const tearR = () => (mobile ? Math.min(W * 0.1, 38) : Math.min(W * 0.034, 50));
   function stepTears(dt) {
     tears.forEach((t, k) => {
       if (progress < t.at - 0.02 && t.state !== 'wait') { t.state = 'wait'; t.mesh.visible = false; } // scrolled back: it can fall again
       if (t.state === 'wait' && progress >= t.at && progress < t.at + 0.3) {
-        const col = (k * 0.37 + 0.13) % 1;
-        const r = tearR();
-        Object.assign(t, { state: 'run', x: W * (0.14 + col * 0.72), y: Math.max(84 + r, H * (0.2 + (k % 3) * (mobile ? 0.17 : 0.1))), r, vy: 0, grow: 0, fade: 0, pause: 0.4 });
+        const col = (k * 0.37 + 0.13) % 1, r = tearR();
+        Object.assign(t, { state: 'run', x: W * (0.14 + col * 0.72), y: Math.max(84 + r, H * (0.16 + (k % 3) * 0.09)), r, grow: 0,
+          d: { x: 0, y: 0, r: r * SCALE * 0.62, vy: 0, stuck: 0.7, trail: 0, seed: k * 3.1, heavy: 1.25 } });
+        t.d.x = t.x * SCALE; t.d.y = t.y * SCALE;
         t.mesh.visible = true;
       }
-      if (t.state === 'run') {
-        t.grow = Math.min(1, t.grow + dt * 1.6);
-        if (!t.held) {
-          if (t.pause > 0) t.pause -= dt;
-          else { t.vy = Math.min(t.vy + dt * 110, mobile ? 190 : 240); if (Math.random() < 0.012) t.vy *= 0.25; t.y += t.vy * dt; } // stop and go, like a real drop
-        } else t.vy = 0;
-        // past the lower part of the window, or long after its turn, a tear becomes rain
-        if (t.y > H * 0.86 || progress > t.at + 0.24) { t.state = 'melt'; }
-      }
-      if (t.state === 'melt') {
-        t.fade = Math.min(1, t.fade + dt * 0.9); t.y += 30 * dt;
-        if (t.fade >= 1) { t.state = 'gone'; t.mesh.visible = false; big.push({ x: t.x * SCALE, y: t.y * SCALE, r: t.r * 0.32 * SCALE * 2, vy: 2, stuck: 0, trail: 0 }); }
-      }
-      if (t.mesh.visible) {
-        const s = t.r * 2 * (0.6 + 0.4 * t.grow) * (1 - t.fade * 0.4), stretch = 1 + Math.min(0.12, t.vy / 400);
-        t.mesh.scale.set(s, s * stretch, 1); t.mesh.position.set(t.x, -t.y, 1);
-        t.mat.uniforms.uFade.value = t.fade; t.mat.uniforms.uLight.value = t.held ? 1 : 0;
-      }
+      if (t.state !== 'run') return;
+      t.grow = Math.min(1, t.grow + dt * 3);
+      const d = t.d;
+      if (t.held) { d.vy = 0; d.stuck = Math.max(d.stuck, 0.25); }
+      trace(d, slide(d, dt));
+      // it swallows the raindrops it meets, and runs faster for it
+      for (const b of big) if (!b.dead && Math.hypot(b.x - d.x, b.y - d.y) < d.r + b.r) { b.dead = true; d.stuck = 0; d.vy += 20 * SCALE; }
+      t.x = d.x / SCALE; t.y = d.y / SCALE;
+      if (t.y - t.r * 2 > H) { t.state = 'gone'; t.mesh.visible = false; } // off the bottom of the glass, like any other drop
+      const s = t.r * 2 * (0.3 + 0.7 * t.grow), stretch = 1 + Math.min(0.3, d.vy / (d.r * 28));
+      t.mesh.scale.set(s / Math.sqrt(stretch), s * stretch, 1); t.mesh.position.set(t.x, -t.y, 1);
+      t.mat.uniforms.uLight.value = t.held ? 1 : 0;
     });
   }
 

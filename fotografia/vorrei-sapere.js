@@ -1,6 +1,7 @@
 // "Vorrei sapere": the photos start boxed in the windows of an apartment block, where no horizon shows.
 // Scrolling, the walls come down, the windows open and every photo lines up on one shared horizon,
 // travelling sideways with a line of Celentano's lyric in each gap; the last photo opens to the whole screen.
+// The block itself is a 3D scene (vorrei-sapere-palazzo.js); without WebGL a flat facade of panes stands in.
 const stage = document.getElementById('stage');
 const sticky = stage.querySelector('.vs-sticky');
 const facade = stage.querySelector('.vs-facade');
@@ -11,6 +12,16 @@ const lines = [...stage.querySelectorAll('.vs-line')];
 const buttons = [...document.querySelectorAll('.sp-roll button.shot')];
 const ratio = wins.map(w => { const i = w.querySelector('img'); return +i.getAttribute('width') / +i.getAttribute('height'); });
 const hz = wins.map(w => +w.dataset.h); // where the horizon sits in each photo, 0 = top
+const canvas = stage.querySelector('.vs-canvas');
+const isPhone = matchMedia('(max-width: 760px)').matches;
+let building = null;
+try {
+  const v = new URL(import.meta.url).search; // same version as this file
+  const { createBuilding } = await import(new URL('vorrei-sapere-palazzo.js' + v, import.meta.url));
+  building = createBuilding(canvas, { mobile: isPhone, photos: wins.length });
+} catch { canvas.remove(); }
+// the timeline: still block, cracks, the fall, photos freed onto the horizon, the horizon, the last photo
+const CRACK = [0.05, 0.11], FALL = [0.11, 0.3], OPEN = [0.17, 0.34], TRAVEL = [0.34, 0.88], LAST = [0.88, 0.99];
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -38,7 +49,9 @@ function layout() {
   facade.replaceChildren();
   seed = 11;
   const others = [];
-  for (let i = 0; i < C * R; i++) {
+  const rects = building ? building.frame(vw, vh) : null;
+  facade.hidden = !!building;
+  for (let i = 0; i < (building ? 0 : C * R); i++) {
     const col = i % C, row = Math.floor(i / C);
     const x = pad + col * cw + (cw - ww) / 2, y = top + row * ch + (ch - wh) / 2;
     if (cells.includes(i)) continue;
@@ -64,20 +77,25 @@ function layout() {
   wins.forEach((w, i) => {
     const cell = cells[i], col = cell % C, row = Math.floor(cell / C);
     w.style.width = strip[i].W + 'px'; w.style.height = H + 'px';
-    w._box = { cx: pad + col * cw + cw / 2, cy: top + row * ch + ch / 2 };
+    w._box = rects ? { cx: rects[i].cx, cy: rects[i].cy, ww: rects[i].w, wh: rects[i].h } : { cx: pad + col * cw + cw / 2, cy: top + row * ch + ch / 2, ww, wh };
   });
   lines.forEach((l, i) => { l._x = strip[i].x + strip[i].W + gap / 2; });
   horizon.style.top = hy + 'px';
   facade.style.setProperty('--floor', ch + 'px');
   facade.style.setProperty('--top', top + 'px');
-  L = { vw, vh, H, ww, wh, hy, strip, centers, others, mobile };
+  L = { vw, vh, H, hy, strip, centers, others, mobile };
 }
 
 function render() {
-  const { vw, vh, H, ww, wh, hy, strip, centers, others } = L;
-  const b = inOut(span(p, 0.08, 0.3));          // walls down, windows open
-  const c = span(p, 0.3, 0.88);                 // travel along the horizon
-  const d = inOut(span(p, 0.88, 0.99));         // the last photo takes the whole screen
+  const { vw, vh, H, hy, strip, centers, others } = L;
+  const b = inOut(span(p, ...OPEN));            // the windows let the photos go
+  const c = span(p, ...TRAVEL);                 // travel along the horizon
+  const d = inOut(span(p, ...LAST));            // the last photo takes the whole screen
+  if (building) {
+    const fade = 1 - span(p, 0.29, 0.37);
+    canvas.style.opacity = String(fade);
+    if (fade > 0) building.render(span(p, ...CRACK), span(p, ...FALL) * building.duration, performance.now());
+  }
   const travel = lerp(centers[0], centers[centers.length - 1], c) - vw / 2; // linear: every photo gets the same time
 
   facade.style.setProperty('--wall', String(1 - span(b, 0.25, 0.9)));
@@ -87,7 +105,7 @@ function render() {
     o.el.style.transform = `translate(${o.drift * fall}px, ${fall * vh * 1.1}px) rotate(${o.spin * fall}deg)`;
     o.el.style.opacity = String(1 - span(t, 0.6, 1));
   });
-  ground.style.opacity = String(1 - span(b, 0, 0.5));
+  ground.style.opacity = String(1 - span(p, 0.1, 0.16));
   horizon.style.transform = `scaleX(${outExpo(span(b, 0.5, 1))})`;
   horizon.style.opacity = String(1 - d);
 
@@ -99,7 +117,7 @@ function render() {
     // C: on the shared horizon
     const cx = s.x - travel, cy = s.y;
     let x = lerp(ax, cx, b), y = lerp(ay, cy, b), sc = 1, op = 1;
-    const ix = lerp((W - ww) / 2, 0, b), iy = lerp((H - wh) / 2, 0, b);
+    const ix = lerp((W - w._box.ww) / 2, 0, b), iy = lerp((H - w._box.wh) / 2, 0, b);
     if (i === last && d > 0) { // cover the viewport, horizon kept on the line as long as it can
       const k = Math.max(vw / W, vh / H);
       const tx = (vw - W * k) / 2, ty = clamp(hy - hz[i] * H * k, vh - H * k, 0);
@@ -122,7 +140,8 @@ function frame() {
   raf = 0;
   p += (target - p) * 0.14; // a little inertia, the block has weight
   render();
-  if (running && Math.abs(target - p) > 0.0004) raf = requestAnimationFrame(frame);
+  // keep drawing while the block is on screen (televisions flicker, the block shivers), else only while moving
+  if (running && (Math.abs(target - p) > 0.0004 || (building && p < 0.37))) raf = requestAnimationFrame(frame);
 }
 function readScroll() {
   const r = stage.getBoundingClientRect();

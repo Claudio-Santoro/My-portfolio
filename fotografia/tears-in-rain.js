@@ -127,10 +127,11 @@ function init() {
     uni.uRes.value.set(W, H);
     for (const c of [water, still, wipe]) { c.width = Math.round(W * SCALE); c.height = Math.round(H * SCALE); }
     sctx.clearRect(0, 0, still.width, still.height);
-    for (let k = 0; k < (W * H) / (mobile ? 700 : 520); k++) sprinkle();
+    for (let k = 0; k < (W * H) / 520 * DENSITY; k++) sprinkle();
     waterTex.dispose(); wipeTex.dispose(); // new canvas size: let three re-upload
   }
   // condensation: many tiny droplets, a few larger ones
+  const DENSITY = mobile ? 0.4 : 1; // a phone screen gets far fewer drops, or it turns into noise
   const sprinkle = () => drawDrop(sctx, Math.random() * still.width, Math.random() * still.height, (0.35 + Math.random() ** 4 * 2.4) * SCALE * 2);
 
   function spawnBig() {
@@ -164,17 +165,16 @@ function init() {
       if (Math.random() < 0.8) drawDrop(sctx, d.x + (Math.random() - 0.5) * d.r * 0.3, d.y - d.r * 1.15, d.r * (0.16 + Math.random() * 0.2));
     }
   }
-  // a running drop is a tear shape: a round belly and a narrower tail above it
+  // a running drop stretches a little along its fall
   function drawRunner(ctx, x, y, r, vy) {
-    const st = Math.min(0.45, vy / (r * 28));
-    drawDrop(ctx, x, y, r, 1 + st);
-    if (st > 0.08) drawDrop(ctx, x, y - r * (1 + st) * 0.75, r * 0.55, 1 + st);
+    const st = Math.min(0.28, vy / (r * 30));
+    drawDrop(ctx, x, y, r / Math.sqrt(1 + st * 0.5), 1 + st);
   }
 
   function stepRain(dt) {
     const sw = water.width, sh = water.height;
-    if (Math.random() < intensity * 0.7) spawnBig();
-    for (let k = 0; k < 10 * intensity; k++) sprinkle();
+    if (Math.random() < intensity * 0.7 * DENSITY) spawnBig();
+    for (let k = 0; k < 10 * intensity * DENSITY; k++) sprinkle();
     for (const d of big) { d.grow = Math.min(1, d.grow + dt * 6); trace(d, slide(d, dt)); }
     // drops that touch become one, and a heavier drop runs
     big.sort((a, b) => a.y - b.y);
@@ -187,7 +187,7 @@ function init() {
       }
     }
     big = big.filter(d => !d.dead && d.y - d.r * 2 < sh);
-    const cap = mobile ? 110 : 200;
+    const cap = mobile ? 55 : 200;
     if (big.length > cap) big.splice(0, big.length - cap);
 
     wctx.clearRect(0, 0, sw, sh);
@@ -247,7 +247,7 @@ function init() {
       for (const b of big) if (!b.dead && Math.hypot(b.x - d.x, b.y - d.y) < d.r + b.r) { b.dead = true; d.stuck = 0; d.vy += 20 * SCALE; }
       t.x = d.x / SCALE; t.y = d.y / SCALE;
       if (t.y - t.r * 2 > H) { t.state = 'gone'; t.mesh.visible = false; } // off the bottom of the glass, like any other drop
-      const s = t.r * 2 * (0.3 + 0.7 * t.grow), stretch = 1 + Math.min(0.3, d.vy / (d.r * 28));
+      const s = t.r * 2 * (0.3 + 0.7 * t.grow), stretch = 1 + Math.min(0.2, d.vy / (d.r * 30));
       t.mesh.scale.set(s / Math.sqrt(stretch), s * stretch, 1); t.mesh.position.set(t.x, -t.y, 1);
       t.mat.uniforms.uLight.value = t.held ? 1 : 0;
     });

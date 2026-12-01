@@ -191,7 +191,7 @@ if (box && allShots.length) {
   const chrome = box.querySelectorAll('figcaption, .lb-nav, .lightbox-close');
   const ease = 'cubic-bezier(.2, .8, .2, 1)'; // close to a critically damped spring: no overshoot
   const dim = 'rgba(7, 8, 15, 0)';
-  let open = 0, closing = false, drag = null;
+  let open = 0, closing = false, drag = null, fromScene = false; // fromScene: opened by a 3D scene, the page stays where it is
 
   // Size the frame from the thumbnail's ratio, so swapping in the full-size file never resizes it.
   function size() {
@@ -212,7 +212,7 @@ if (box && allShots.length) {
     box.querySelector('.lb-place').textContent = s.dataset.place;
     box.querySelector('.lb-exif').textContent = s.dataset.exif;
     [open + 1, open - 1].forEach(j => { new Image().src = shots[(j + shots.length) % shots.length].dataset.full; });
-    s.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'instant' }); // the frame waits where you'll land on close
+    if (!fromScene) s.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'instant' }); // the frame waits where you'll land on close
   }
   // FLIP: the transform that puts the big image exactly over the frame on the page
   function overFrame() {
@@ -226,7 +226,10 @@ if (box && allShots.length) {
   function openAt(i) {
     fill(i);
     box.showModal();
-    if (reduced) { box.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150 }); return; }
+    if (reduced || fromScene || !onScreen()) { // no frame on screen to grow out of
+      box.animate([{ opacity: 0 }, { opacity: 1 }], { duration: reduced ? 150 : 260 });
+      return;
+    }
     box.animate([{ backgroundColor: dim }, {}], { duration: 380, easing: ease });
     img.animate([{ transform: overFrame() }, { transform: 'none' }], { duration: 440, easing: ease });
     img.animate([{ filter: 'brightness(2.2) contrast(.4) blur(6px)' }, { filter: 'none' }], { duration: 1100, easing: ease }); // develops once, on opening
@@ -240,13 +243,14 @@ if (box && allShots.length) {
       const out = [
         box.animate([{}, { backgroundColor: dim }], { duration: 320, easing: ease, fill: 'forwards' }),
         ...[...chrome].map(el => el.animate([{}, { opacity: 0 }], { duration: 150, fill: 'forwards' })),
-        onScreen() // back into its frame, the way it came; a fade when the frame is off screen
+        onScreen() && !fromScene // back into its frame, the way it came; a fade when the frame is off screen
           ? img.animate([{ transform: 'none' }, { transform: overFrame() }], { duration: 360, easing: ease, fill: 'forwards' })
           : img.animate([{}, { opacity: 0 }], { duration: 200, fill: 'forwards' }),
       ];
       await Promise.all(out.map(a => a.finished));
     }
     box.close();
+    fromScene = false;
     box.getAnimations({ subtree: true }).forEach(a => a.cancel());
     closing = false;
   }
@@ -257,10 +261,15 @@ if (box && allShots.length) {
     else img.animate([{ transform: `translateX(${dir * 60}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: ease });
   }
 
-  allShots.forEach(s => s.addEventListener('click', () => {
-    shots = [...s.parentElement.querySelectorAll('button.shot')];
-    openAt(shots.indexOf(s));
-  }));
+  allShots.forEach(s => {
+    const show = (scene) => {
+      shots = [...(s.closest('[data-roll]') || s.parentElement).querySelectorAll('button.shot')];
+      fromScene = scene;
+      openAt(shots.indexOf(s));
+    };
+    s.addEventListener('click', () => show(false));
+    s.addEventListener('scene-open', () => show(true)); // dispatched by a project's 3D scene
+  });
   box.querySelector('.lightbox-close').addEventListener('click', close);
   box.querySelector('.lb-prev').addEventListener('click', () => go(-1));
   box.querySelector('.lb-next').addEventListener('click', () => go(1));

@@ -125,7 +125,8 @@ function render() {
     } else if (d > 0) op = 1 - d;
     w.style.transform = `translate(${x}px, ${y}px) scale(${sc})`;
     w.style.clipPath = `inset(${iy}px ${ix}px ${iy}px ${ix}px)`;
-    w.style.opacity = String(op);
+    // with the 3D block the photos are not in it: they rise out of the dust where their windows were
+    w.style.opacity = String(op * (building ? span(b, 0, 0.35) : 1));
   });
 
   lines.forEach((l) => {

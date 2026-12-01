@@ -236,8 +236,8 @@ export function createBuilding(canvas, { mobile, photos }) {
       const sill = new THREE.Mesh(new THREE.BoxGeometry(ww + 0.1, 0.035, 0.12), concrete); sill.position.set(x0 + (a + b) / 2, y0 + cy - 0.018, 0.04); add(sill, f, 'sill');
 
       const pi = isPhoto(c, f);
-      if (pi >= 0) photoRects[pi] = { x0: x0 + a, x1: x0 + b, y0: y0 + cy, y1: y0 + dy };
-      else { // the window itself, set back in the opening
+      if (pi >= 0) photoRects[pi] = { x0: x0 + a, x1: x0 + b, y0: y0 + cy, y1: y0 + dy }; // where a photo will rise from, once the block is down
+      { // the window itself, set back in the opening
         const ce = atlas.cells[cell++];
         const g = new THREE.PlaneGeometry(ww, wh); const uv = g.attributes.uv;
         for (let k = 0; k < uv.count; k++) uv.setXY(k, ce.u + uv.getX(k) * ce.du, ce.v + uv.getY(k) * ce.dv);

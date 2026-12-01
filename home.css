@@ -628,3 +628,8 @@ html:not(.dark) .series-meta { color: var(--fg-2); }
 .series-grid .shot { height: auto; scroll-snap-align: none; }
 .series-grid .shot img { width: 100%; height: auto; aspect-ratio: 3 / 2; display: block; }
 @media (max-width: 760px) { .series-grid { grid-template-columns: 1fr 1fr; } }
+/* uneven crops: one justified row, each photo whole and all the same height (flex-grow = aspect ratio) */
+.series-grid.is-natural { display: flex; }
+.series-grid.is-natural .shot { flex: var(--r) 1 0; min-width: 0; }
+.series-grid.is-natural .shot img { aspect-ratio: auto; height: auto; }
+@media (max-width: 760px) { .series-grid.is-natural { flex-direction: column; } .series-grid.is-natural .shot { flex: none; } }

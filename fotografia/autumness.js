@@ -66,7 +66,7 @@ function init() {
     const sc = sun.shadow.camera; sc.left = -12; sc.right = 12; sc.top = 10; sc.bottom = -10; sc.near = 1; sc.far = 30;
     sun.shadow.bias = -0.0008; sun.shadow.radius = 4;
   }
-  scene.fog = new THREE.FogExp2(0xc9a06a, 0.035);
+  scene.fog = new THREE.FogExp2(0xc9a06a, 0.022);
 
   // ---------- sky: a gradient with the sun's glow, far behind everything ----------
   const sky = new THREE.Mesh(new THREE.PlaneGeometry(160, 80), new THREE.ShaderMaterial({
@@ -136,50 +136,64 @@ function init() {
   const ground = new THREE.Mesh(groundGeo, new THREE.MeshLambertMaterial({ map: litter, color: S.ground }));
   ground.receiveShadow = true; scene.add(ground);
 
-  // a gravel path into the park
   const gravel = (() => { const [c, g] = cv(256, 256); g.fillStyle = '#6f685d'; g.fillRect(0, 0, 256, 256); for (let i = 0; i < 5000; i++) { const l = 70 + rnd() * 100; g.fillStyle = `rgba(${l},${l * 0.95},${l * 0.86},.6)`; g.fillRect(rnd() * 256, rnd() * 256, 1 + rnd() * 2, 1 + rnd() * 2); } for (let i = 0; i < 110; i++) { const l = 150 + rnd() * 80; g.fillStyle = `rgba(${l},${l * 0.6},${l * 0.25},.75)`; g.save(); g.translate(rnd() * 256, rnd() * 256); g.rotate(rnd() * 6.3); g.beginPath(); g.ellipse(0, 0, 3 + rnd() * 5, 2 + rnd() * 3, 0, 0, 7); g.fill(); g.restore(); } const t = tex(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; })(); // with leaves blown onto it
+  // the avenue: a path from the bottom of the frame straight into the park, as in the photo of Łazienki
+  const pathCurve = new THREE.CatmullRomCurve3([new V3(0.9, 0, 9), new V3(0.7, 0, 2), new V3(0.2, 0, -6), new V3(-0.6, 0, -15), new V3(-0.9, 0, -30)]);
+  const pathW = (t) => 2.4 - 1.3 * t;
+  const pathX = (z) => { let best = 0, bd = 1e9; for (let i = 0; i <= 60; i++) { const q = pathCurve.getPointAt(i / 60); const d = Math.abs(q.z - z); if (d < bd) { bd = d; best = q.x; } } return best; };
   {
-    const k = mobile ? 0.45 : 1;
-    const curve = new THREE.CatmullRomCurve3([new V3(2.6 * k, 0, 8), new V3(1.6 * k, 0, 1), new V3(-0.4 * k, 0, -6), new V3(-3 * k, 0, -14), new V3(-4.5 * k, 0, -26)]);
-    const n = 70, v = [], uv = [], idx = [];
+    const n = 80, v = [], uv = [], idx = [];
     for (let i = 0; i <= n; i++) {
-      const t = i / n, p = curve.getPointAt(t), tg = curve.getTangentAt(t), nx = -tg.z, nz = tg.x, l = Math.hypot(nx, nz) || 1, w = 1.7 - 1.0 * t;
-      for (const sgn of [-1, 1]) { const x = p.x + (nx / l) * w * 0.5 * sgn, z = p.z + (nz / l) * w * 0.5 * sgn; v.push(x, GROUND + hgt(x, z) + 0.025, z); uv.push(sgn < 0 ? 0 : 1, t * 18); }
-      if (i < n) { const a0 = i * 2; idx.push(a0, a0 + 1, a0 + 2, a0 + 1, a0 + 3, a0 + 2); } // wound to face up
+      const t = i / n, p = pathCurve.getPointAt(t), tg = pathCurve.getTangentAt(t), l = Math.hypot(tg.x, tg.z) || 1, nx = -tg.z / l, nz = tg.x / l, w = pathW(t);
+      for (const sgn of [-1, 1]) { const x = p.x + nx * w * 0.5 * sgn, z = p.z + nz * w * 0.5 * sgn; v.push(x, GROUND + hgt(x, z) + 0.025, z); uv.push(sgn < 0 ? 0 : 1, t * 22); }
+      if (i < n) { const a0 = i * 2; idx.push(a0, a0 + 1, a0 + 2, a0 + 1, a0 + 3, a0 + 2); }
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
     const path = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: gravel, color: 0x9c9384, polygonOffset: true, polygonOffsetFactor: -2, side: THREE.DoubleSide }));
     path.receiveShadow = true; scene.add(path);
   }
+  // a point beside the path: t along it, side -1 left / 1 right, gap from the edge; and the way that faces the path
+  const besidePath = (t, side, gap) => {
+    const p = pathCurve.getPointAt(t), tg = pathCurve.getTangentAt(t), l = Math.hypot(tg.x, tg.z) || 1, nx = -tg.z / l, nz = tg.x / l, off = pathW(t) / 2 + gap;
+    const x = p.x + nx * off * side, z = p.z + nz * off * side;
+    return { x, z, y: GROUND + hgt(x, z), along: Math.atan2(tg.x, tg.z), face: new V3(-nx * side, 0, -nz * side) };
+  };
 
-  // a park bench beside the path
-  {
-    const wood = new THREE.MeshStandardMaterial({ color: 0x6e4b2e, roughness: 0.8 }), iron = new THREE.MeshStandardMaterial({ color: 0x1d1f1e, roughness: 0.5, metalness: 0.6 });
-    const bench = new THREE.Group(), box = (w, h, d, m, x, y, z, rx = 0) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.rotation.x = rx; o.castShadow = true; bench.add(o); };
+  // benches along the avenue, parallel to it and facing it
+  const wood = new THREE.MeshStandardMaterial({ color: 0x5e3f26, roughness: 0.8 }), iron = new THREE.MeshStandardMaterial({ color: 0x1d1f1e, roughness: 0.5, metalness: 0.6 });
+  function bench(t, side) {
+    const g = new THREE.Group(), box = (w, h, d, m, x, y, z, rx = 0) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.rotation.x = rx; o.castShadow = !mobile; g.add(o); };
     for (const x of [-0.72, 0.72]) { box(0.05, 0.42, 0.05, iron, x, 0.21, 0.18); box(0.05, 0.42, 0.05, iron, x, 0.21, -0.18); box(0.05, 0.05, 0.46, iron, x, 0.42, 0); box(0.05, 0.5, 0.05, iron, x, 0.68, -0.22, -0.2); }
     for (let k = 0; k < 4; k++) box(1.6, 0.035, 0.09, wood, 0, 0.45, -0.17 + k * 0.115);
     for (let k = 0; k < 3; k++) box(1.6, 0.09, 0.035, wood, 0, 0.6 + k * 0.13, -0.24 - k * 0.026, -0.2);
-    bench.position.set(mobile ? VW * 0.2 : VW * 0.21, GROUND, mobile ? -3.6 : -2.4); bench.rotation.y = -0.28; bench.scale.setScalar(mobile ? 0.8 : 1);
-    scene.add(bench);
+    const b = besidePath(t, side, 0.45);
+    g.position.set(b.x, b.y, b.z);
+    g.rotation.y = Math.atan2(b.face.x, b.face.z);   // the seat (local +z) looks at the path, so the bench runs along it
+    scene.add(g);
   }
+  [[0.36, 1], [0.44, -1], [0.56, 1], [0.68, -1], ...(mobile ? [] : [[0.47, 1], [0.78, 1]])].forEach(([t, sd]) => bench(t, sd));
 
-  // a park lamp; it comes on when the light turns cold
-  const lampLight = new THREE.PointLight(0xffb066, 0, 7, 1.5);
+  // park lamps along the avenue; they come on when the light turns cold
   const lampGlass = new THREE.MeshStandardMaterial({ color: 0x2a2418, emissive: 0xffb066, emissiveIntensity: 0.1 });
-  const lampGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: (() => { const [c, g] = cv(64, 64); const gr = g.createRadialGradient(32, 32, 1, 32, 32, 32); gr.addColorStop(0, 'rgba(255,200,130,1)'); gr.addColorStop(1, 'rgba(255,200,130,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return tex(c); })(), blending: THREE.AdditiveBlending, transparent: true, opacity: 0, depthWrite: false }));
-  {
-    const metal = new THREE.MeshStandardMaterial({ color: 0x1e2823, roughness: 0.6, metalness: 0.5 });
-    const lamp = new THREE.Group();
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.055, 2.9, 10), metal); pole.position.y = 1.45; pole.castShadow = true;
+  const glowTex = (() => { const [c, g] = cv(64, 64); const gr = g.createRadialGradient(32, 32, 1, 32, 32, 32); gr.addColorStop(0, 'rgba(255,200,130,1)'); gr.addColorStop(1, 'rgba(255,200,130,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return tex(c); })();
+  const metal = new THREE.MeshStandardMaterial({ color: 0x1e2823, roughness: 0.6, metalness: 0.5 });
+  const lamps = [];
+  function lamp(t, side, gap, withLight) {
+    const b = besidePath(t, side, gap), L = new THREE.Group();
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.055, 2.9, 10), metal); pole.position.y = 1.45; pole.castShadow = !mobile;
     const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, 0.3, 10), metal); foot.position.y = 0.15;
     const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.09, 0.34, 6), lampGlass); glass.position.y = 3.07;
     const cap = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.18, 6), metal); cap.position.y = 3.33;
-    lamp.add(pole, foot, glass, cap);
-    const lx = mobile ? -VW * 0.38 : -VW * 0.4, lz = mobile ? -6.5 : -5.5;
-    lamp.position.set(lx, GROUND + hgt(lx, lz), lz); scene.add(lamp);
-    lampLight.position.set(lx, GROUND + 3.05, lz); lampGlow.position.copy(lampLight.position); lampGlow.scale.setScalar(1.6);
-    scene.add(lampLight, lampGlow);
+    L.add(pole, foot, glass, cap); L.position.set(b.x, b.y, b.z); scene.add(L);
+    const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, transparent: true, opacity: 0, depthWrite: false }));
+    glow.position.set(b.x, b.y + 3.07, b.z); glow.scale.setScalar(1.4); scene.add(glow);
+    let light = null;
+    if (withLight) { light = new THREE.PointLight(0xffb066, 0, 8, 1.5); light.position.copy(glow.position); scene.add(light); }
+    lamps.push({ glow, light });
   }
+  lamp(mobile ? 0.27 : 0.3, 1, mobile ? 0.25 : 1.2, true);   // in the foreground on the right, in plain sight
+  lamp(0.5, -1, 0.3, !mobile);
+  lamp(0.7, 1, 0.3, false);
 
   // the far park, painted: trees with fine twigs, crowns of small leaves that thin with the season
   function paintedTrees(nTrees, w, h, k) {
@@ -238,8 +252,8 @@ function init() {
       let nd;
       if (lvl === 0) { const a = THREE.MathUtils.degToRad(T.angles[k] + (rnd() - 0.5) * 12); nd = new V3(Math.cos(a), Math.sin(a) * 0.9 + 0.2, (rnd() - 0.5) * 0.6).normalize(); }
       else { nd = d.clone().applyAxisAngle(new V3(0, 0, 1), (k - (kids - 1) / 2) * (0.6 + rnd() * 0.3)).applyAxisAngle(new V3(0, 1, 0), (rnd() - 0.5) * 1.2); nd.y += 0.15; nd.normalize(); }
-      const at = lvl === 0 ? curve.getPointAt(0.82 + rnd() * 0.18) : curve.getPointAt(0.45 + rnd() * 0.5);
-      grow(T, at, nd, len * (lvl === 0 ? 0.8 : 0.64), rad * (lvl === 0 ? 0.55 : 0.6), lvl + 1);
+      const at = lvl === 0 ? curve.getPointAt((T.from0 ?? 0.82) + rnd() * (1 - (T.from0 ?? 0.82))) : curve.getPointAt(0.45 + rnd() * 0.5);
+      grow(T, at, nd, len * (lvl === 0 ? (T.k0 ?? 0.8) : 0.64), rad * (lvl === 0 ? 0.55 : 0.6), lvl + 1);
     }
   }
   const barkMat = new THREE.MeshStandardMaterial({ map: bark, bumpMap: bark, bumpScale: 2.2, roughness: 0.95, color: 0xffffff });
@@ -252,16 +266,16 @@ function init() {
   const tree = new THREE.Mesh(merge(main.parts.map(g => (g.index ? g.toNonIndexed() : g))), barkMat);
   tree.castShadow = true; tree.receiveShadow = true; scene.add(tree);
 
-  // the park around it: more chestnuts and limes at different depths, simpler, each with its own crown
-  const park = { parts: [], tips: [], spots: [], maxL: 3, radial: 5, seg0: 8, seg: 5, angles: [30, 70, 110, 150] };
+  // the park around it: tall straight trunks along both sides of the avenue, crowns high up, as in the photo
+  const park = { parts: [], tips: [], spots: [], maxL: 3, radial: 5, seg0: 10, seg: 5, angles: [48, 72, 96, 120, 140], k0: 0.42, from0: 0.62 };
   const parkSpots = [];
-  const NB = mobile ? 4 : 9;
+  const NB = mobile ? 12 : 26;
   for (let i = 0; i < NB; i++) {
-    const z = -6 - rnd() * 11, spanX = VW * 0.75 + (-z) * 0.55;
-    let x = (i / (NB - 1) - 0.5) * 2 * spanX + (rnd() - 0.5) * 1.5;
-    if (Math.abs(x - trunkX) < 1.2 && z > -9) x += 2.4;
-    const sc = 0.85 + rnd() * 0.5, before = park.spots.length;
-    grow(park, new V3(x, GROUND + hgt(x, z) - 0.3, z), new V3((rnd() - 0.5) * 0.2, 1, 0), (3.6 + rnd() * 1.6) * sc, (0.28 + rnd() * 0.1) * sc, 0);
+    const t = 0.32 + (i / NB) * 0.6 + rnd() * 0.03, side = i % 2 ? 1 : -1, gap = 0.8 + rnd() * 2.4 + (i % 4 > 1 ? 2.5 : 0);
+    const b = besidePath(t, side, gap);
+    if (Math.abs(b.x - trunkX) < 1.6 && b.z > -6) continue;              // keep clear of the main tree
+    const sc = 0.9 + rnd() * 0.45, before = park.spots.length;
+    grow(park, new V3(b.x, b.y - 0.3, b.z), new V3((rnd() - 0.5) * 0.08, 1, (rnd() - 0.5) * 0.08), (6.2 + rnd() * 2.2) * sc, (0.26 + rnd() * 0.1) * sc, 0);
     parkSpots.push(...park.spots.slice(before));
   }
   const parkTrees = new THREE.Mesh(merge(park.parts.map(g => (g.index ? g.toNonIndexed() : g))), barkMat);
@@ -324,7 +338,7 @@ function init() {
   air.forEach(a => resetAir(a, false));
 
   // the park trees' crowns: the same leaves, larger (they are further), turning and dropping with the season
-  const NP = mobile ? 360 : 1400;
+  const NP = mobile ? 300 : 900;
   const parkLeafGeo = leafGeo.clone();
   const pShapes = new Float32Array(NP); for (let i = 0; i < NP; i++) pShapes[i] = rnd() < 0.5 ? 0 : rnd() < 0.5 ? 1 : 2;
   parkLeafGeo.setAttribute('aShape', new THREE.InstancedBufferAttribute(pShapes, 1));
@@ -337,6 +351,27 @@ function init() {
     const qLand = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2 + (rnd() - 0.5) * 0.3, 0, rnd() * 6.28));
     parkData.push({ f: faller(at, landAt, (Math.pow(rnd(), 0.8) * 0.86 + 0.02) * SCENE, 0.7 + rnd() * 0.5, { rx: (rnd() - 0.5) * 1.2, ry: rnd() * 6.28, rz: rnd() * 6.28, tumble: rnd() < 0.3 ? 3 + rnd() * 3 : 0, qLand }), s: LS * (1.1 + rnd() * 0.7), ripe: rnd() * 0.6, home: at, rest: new THREE.Euler((rnd() - 0.5) * 1.4, rnd() * 6.28, rnd() * 6.28) });
   }
+
+  // ---------- full crowns: clusters of leaves on one card each, so the canopy can be dense ----------
+  const clusterTex = (() => {
+    const [c, g] = cv(256, 256);
+    for (let i = 0; i < 90; i++) {
+      const x = 128 + (rnd() - 0.5) * 200 * Math.sqrt(rnd()), y = 128 + (rnd() - 0.5) * 200 * Math.sqrt(rnd()), r = 9 + rnd() * 9, a = rnd() * 6.3, l = 200 + rnd() * 55;
+      g.save(); g.translate(x, y); g.rotate(a);
+      g.fillStyle = `rgb(${l},${l},${l})`; g.beginPath(); g.moveTo(0, -r); g.bezierCurveTo(r * 0.8, -r * 0.5, r * 0.7, r * 0.6, 0, r); g.bezierCurveTo(-r * 0.7, r * 0.6, -r * 0.8, -r * 0.5, 0, -r); g.fill();
+      g.strokeStyle = 'rgba(90,80,60,.4)'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, -r); g.lineTo(0, r); g.stroke(); g.restore();
+    }
+    return tex(c);
+  })();
+  const clusterMat = new THREE.MeshLambertMaterial({ map: clusterTex, alphaTest: 0.5, side: THREE.DoubleSide });
+  clusterMat.onBeforeCompile = (sh) => { sh.uniforms.uBack = backlight; sh.fragmentShader = 'uniform float uBack;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * uBack * 0.8;'); };
+  const NCP = mobile ? 460 : 1700, NCM = mobile ? 70 : 220;
+  const clusters = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), clusterMat, NCP + NCM);
+  clusters.frustumCulled = false; scene.add(clusters);
+  const clusterData = [];
+  const addCluster = (at, size) => clusterData.push({ at, size, drop: Math.pow(rnd(), 0.7) * 0.78 + 0.1, ripe: rnd() * 0.5, e: new THREE.Euler(rnd() * 6.3, rnd() * 6.3, rnd() * 6.3), ph: rnd() * 6.3 });
+  for (let i = 0; i < NCP && parkSpots.length; i++) addCluster(parkSpots[Math.floor(rnd() * parkSpots.length)].clone().add(new V3((rnd() - 0.5) * 0.9, (rnd() - 0.3) * 0.7, (rnd() - 0.5) * 0.9)), (1.0 + rnd() * 0.8) * (mobile ? 0.9 : 1));
+  for (let i = 0; i < NCM; i++) addCluster(spots[Math.floor(rnd() * spots.length)].clone().add(new V3((rnd() - 0.5) * 0.5, (rnd() - 0.3) * 0.4, -0.35 - rnd() * 0.5)), (0.7 + rnd() * 0.5) * SC); // behind the photos
 
   // ---------- the photos: hung from the tips of the branches by a stalk ----------
   const loader = new THREE.TextureLoader();
@@ -417,8 +452,16 @@ function init() {
     sun.color.copy(S.sun); sun.intensity = S.sunI; backlight.value = S.back;
     sky.material.uniforms.uGlow.value = 0.4 + S.back * 1.2;
     for (const L of [far, far2]) { L.crowns.material.color.copy(S.crown); L.crowns.material.opacity = 1 - smooth(0.55, 0.95, p); }
-    const on = smooth(0.55, 0.8, p);                                       // the lamp comes on as the light goes cold
-    lampLight.intensity = on * 5; lampGlass.emissiveIntensity = 0.1 + on * 2.6; lampGlow.material.opacity = on * 0.7;
+    const on = smooth(0.55, 0.8, p);                                       // the lamps come on as the light goes cold
+    lampGlass.emissiveIntensity = 0.1 + on * 2.6;
+    lamps.forEach(l => { l.glow.material.opacity = on * 0.75; if (l.light) l.light.intensity = on * 5; });
+    clusterData.forEach((c, k) => {
+      const sz = c.size * (1 - smooth(c.drop - 0.09, c.drop + 0.09, p));    // the crown thins as its leaves let go
+      e2.copy(c.e); e2.z += 0.08 * Math.sin(time * 1.3 + c.ph) + 0.06 * wind;
+      m4.compose(pv.copy(c.at), qv.setFromEuler(e2), sv.setScalar(Math.max(0.0001, sz)));
+      clusters.setMatrixAt(k, m4); clusters.setColorAt(k, leafColour(clamp(c.ripe + p * 1.15), tmp));
+    });
+    clusters.instanceMatrix.needsUpdate = true; if (clusters.instanceColor) clusters.instanceColor.needsUpdate = true;
     mists.forEach((m, i) => { m.material.color.copy(S.haze); m.material.opacity = 0.32 + p * 0.4; m.material.map.offset.x = (time * 0.004 * (i + 1)) % 1; });
     clouds.material.color.copy(S.sky).lerp(tmp.set(0xffffff), 0.45);
     shafts.forEach(s => { s.material.color.copy(S.sun); s.material.opacity = (0.05 + 0.05 * Math.sin(time * 0.4 + s.userData.ph)) * S.back * 2.2; });

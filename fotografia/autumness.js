@@ -233,6 +233,15 @@ function init() {
       const h = 0.38 + (k / NPRI) * 0.52 + rnd() * 0.05, at = curve.getPointAt(h), a = rnd() * 6.283, el = 0.45 + rnd() * 0.6;
       limb(tree, at, new V3(Math.cos(a) * Math.cos(el), Math.sin(el), Math.sin(a) * Math.cos(el)), (6.5 - h * 4) * (0.8 + rnd() * 0.4), R * (0.32 - h * 0.12), 0, false);
     }
+    // the top of the tree: more limbs up there, and foliage all the way to the crown's tip
+    for (let k = 0; k < (mobile ? 3 : 4); k++) {
+      const h = 0.74 + rnd() * 0.24, at = curve.getPointAt(h), a = rnd() * 6.283, el = 0.6 + rnd() * 0.6;
+      limb(tree, at, new V3(Math.cos(a) * Math.cos(el), Math.sin(el), Math.sin(a) * Math.cos(el)), 3.2 + rnd() * 2.4, R * 0.14, 0, false);
+    }
+    for (let k = 0; k < (mobile ? 14 : 22); k++) {
+      const h = 0.5 + Math.pow(rnd(), 0.6) * 0.5, at = curve.getPointAt(Math.min(1, h)), a = rnd() * 6.283, r = 0.6 + rnd() * (2.6 - h * 1.4);
+      spots.push({ p: at.add(new V3(Math.cos(a) * r, (rnd() - 0.3) * 1.2, Math.sin(a) * r)), tree });
+    }
     // low limbs sweeping out over the path, where the photos hang
     for (let k = 0; k < lowLimbs; k++) {
       const h = (3.2 + rnd() * 3.2) / H, at = curve.getPointAt(h), a = towardPath + (rnd() - 0.5) * 1.2 + (k ? (rnd() - 0.5) * 2.4 : 0);
@@ -305,7 +314,7 @@ function init() {
 
   const clumpMat = new THREE.MeshLambertMaterial({ map: clumpTex, alphaTest: 0.5, side: THREE.DoubleSide });
   clumpMat.onBeforeCompile = (sh) => { sh.uniforms.uBack = backlight; sh.fragmentShader = 'uniform float uBack;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * uBack * 0.8;'); };
-  const NCL = Math.min(spots.length * 3, mobile ? 2400 : 7500);
+  const NCL = Math.min(spots.length * 3, mobile ? 3000 : 9500);
   const clumps = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), clumpMat, NCL); clumps.frustumCulled = false; scene.add(clumps);
   const clumpData = [];
   for (let i = 0; i < NCL; i++) {

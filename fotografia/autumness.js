@@ -129,26 +129,90 @@ function init() {
     for (let i = 0; i < 2600; i++) { const l = 190 + rnd() * 65; g.fillStyle = `rgba(${l},${l * (0.85 + rnd() * 0.1)},${l * 0.7},${0.35 + rnd() * 0.5})`; g.save(); g.translate(rnd() * 512, rnd() * 512); g.rotate(rnd() * 6.3); g.beginPath(); g.ellipse(0, 0, 3 + rnd() * 7, 2 + rnd() * 4, 0, 0, 7); g.fill(); g.restore(); }
     const t = tex(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(14, 10); return t;
   })();
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(90, 50), new THREE.MeshLambertMaterial({ map: litter, color: S.ground }));
-  ground.rotation.x = -Math.PI / 2; ground.position.set(0, GROUND, -16); ground.receiveShadow = true; scene.add(ground);
+  // the ground rolls gently away into the park; near the tree it is flat
+  const hgt = (x, z) => { const a = clamp((-z - 5) / 22) * 1.3; return a * (0.55 * Math.sin(x * 0.16 + 1.3) * Math.cos(z * 0.11) + 0.35 * Math.sin(x * 0.07 - z * 0.05 + 2) + 0.25); };
+  const groundGeo = new THREE.PlaneGeometry(90, 60, mobile ? 50 : 90, mobile ? 34 : 60); groundGeo.rotateX(-Math.PI / 2); groundGeo.translate(0, 0, -20);
+  { const gp = groundGeo.attributes.position; for (let k = 0; k < gp.count; k++) gp.setY(k, GROUND + hgt(gp.getX(k), gp.getZ(k))); groundGeo.computeVertexNormals(); }
+  const ground = new THREE.Mesh(groundGeo, new THREE.MeshLambertMaterial({ map: litter, color: S.ground }));
+  ground.receiveShadow = true; scene.add(ground);
 
-  // ---------- the park behind: two rows of trees in the haze, their crowns thinning with the season ----------
-  function parkLayer(nTrees, h) {
-    const [cb, gb] = cv(1024, 512), [cc, gc] = cv(1024, 512);
-    for (let i = 0; i < nTrees; i++) {
-      const x = (i + 0.3 + rnd() * 0.4) / nTrees * 1024, top = 140 + rnd() * 120;
-      const branch = (x0, y0, a, L, w, d) => { const x1 = x0 + Math.cos(a) * L, y1 = y0 - Math.sin(a) * L; gb.strokeStyle = '#2a241f'; gb.lineWidth = w; gb.beginPath(); gb.moveTo(x0, y0); gb.lineTo(x1, y1); gb.stroke(); if (d < 4) { branch(x1, y1, a + 0.35 + rnd() * 0.3, L * 0.7, w * 0.62, d + 1); branch(x1, y1, a - 0.35 - rnd() * 0.3, L * 0.7, w * 0.62, d + 1); } else { gc.fillStyle = 'rgba(255,255,255,.55)'; for (let k = 0; k < 4; k++) { gc.beginPath(); gc.arc(x1 + (rnd() - 0.5) * 30, y1 + (rnd() - 0.5) * 30, 10 + rnd() * 18, 0, 7); gc.fill(); } } };
-      gb.strokeStyle = '#2a241f'; gb.lineWidth = 10 + rnd() * 8; gb.beginPath(); gb.moveTo(x, 512); gb.lineTo(x, top + 60); gb.stroke();
-      branch(x, top + 60, Math.PI / 2 + (rnd() - 0.5) * 0.3, 70 + rnd() * 30, 8, 0);
+  // a gravel path into the park
+  const gravel = (() => { const [c, g] = cv(256, 256); g.fillStyle = '#6f685d'; g.fillRect(0, 0, 256, 256); for (let i = 0; i < 5000; i++) { const l = 70 + rnd() * 100; g.fillStyle = `rgba(${l},${l * 0.95},${l * 0.86},.6)`; g.fillRect(rnd() * 256, rnd() * 256, 1 + rnd() * 2, 1 + rnd() * 2); } for (let i = 0; i < 110; i++) { const l = 150 + rnd() * 80; g.fillStyle = `rgba(${l},${l * 0.6},${l * 0.25},.75)`; g.save(); g.translate(rnd() * 256, rnd() * 256); g.rotate(rnd() * 6.3); g.beginPath(); g.ellipse(0, 0, 3 + rnd() * 5, 2 + rnd() * 3, 0, 0, 7); g.fill(); g.restore(); } const t = tex(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; })(); // with leaves blown onto it
+  {
+    const k = mobile ? 0.45 : 1;
+    const curve = new THREE.CatmullRomCurve3([new V3(2.6 * k, 0, 8), new V3(1.6 * k, 0, 1), new V3(-0.4 * k, 0, -6), new V3(-3 * k, 0, -14), new V3(-4.5 * k, 0, -26)]);
+    const n = 70, v = [], uv = [], idx = [];
+    for (let i = 0; i <= n; i++) {
+      const t = i / n, p = curve.getPointAt(t), tg = curve.getTangentAt(t), nx = -tg.z, nz = tg.x, l = Math.hypot(nx, nz) || 1, w = 1.7 - 1.0 * t;
+      for (const sgn of [-1, 1]) { const x = p.x + (nx / l) * w * 0.5 * sgn, z = p.z + (nz / l) * w * 0.5 * sgn; v.push(x, GROUND + hgt(x, z) + 0.025, z); uv.push(sgn < 0 ? 0 : 1, t * 18); }
+      if (i < n) { const a0 = i * 2; idx.push(a0, a0 + 1, a0 + 2, a0 + 1, a0 + 3, a0 + 2); } // wound to face up
     }
-    const bare = new THREE.Mesh(new THREE.PlaneGeometry(h * 2, h), new THREE.MeshLambertMaterial({ map: tex(cb), transparent: true, alphaTest: 0.05, depthWrite: false }));
-    const crowns = new THREE.Mesh(new THREE.PlaneGeometry(h * 2, h), new THREE.MeshLambertMaterial({ map: tex(cc), transparent: true, depthWrite: false, color: S.crown }));
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+    const path = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: gravel, color: 0x9c9384, polygonOffset: true, polygonOffsetFactor: -2, side: THREE.DoubleSide }));
+    path.receiveShadow = true; scene.add(path);
+  }
+
+  // a park bench beside the path
+  {
+    const wood = new THREE.MeshStandardMaterial({ color: 0x6e4b2e, roughness: 0.8 }), iron = new THREE.MeshStandardMaterial({ color: 0x1d1f1e, roughness: 0.5, metalness: 0.6 });
+    const bench = new THREE.Group(), box = (w, h, d, m, x, y, z, rx = 0) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.rotation.x = rx; o.castShadow = true; bench.add(o); };
+    for (const x of [-0.72, 0.72]) { box(0.05, 0.42, 0.05, iron, x, 0.21, 0.18); box(0.05, 0.42, 0.05, iron, x, 0.21, -0.18); box(0.05, 0.05, 0.46, iron, x, 0.42, 0); box(0.05, 0.5, 0.05, iron, x, 0.68, -0.22, -0.2); }
+    for (let k = 0; k < 4; k++) box(1.6, 0.035, 0.09, wood, 0, 0.45, -0.17 + k * 0.115);
+    for (let k = 0; k < 3; k++) box(1.6, 0.09, 0.035, wood, 0, 0.6 + k * 0.13, -0.24 - k * 0.026, -0.2);
+    bench.position.set(mobile ? VW * 0.2 : VW * 0.21, GROUND, mobile ? -3.6 : -2.4); bench.rotation.y = -0.28; bench.scale.setScalar(mobile ? 0.8 : 1);
+    scene.add(bench);
+  }
+
+  // a park lamp; it comes on when the light turns cold
+  const lampLight = new THREE.PointLight(0xffb066, 0, 7, 1.5);
+  const lampGlass = new THREE.MeshStandardMaterial({ color: 0x2a2418, emissive: 0xffb066, emissiveIntensity: 0.1 });
+  const lampGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: (() => { const [c, g] = cv(64, 64); const gr = g.createRadialGradient(32, 32, 1, 32, 32, 32); gr.addColorStop(0, 'rgba(255,200,130,1)'); gr.addColorStop(1, 'rgba(255,200,130,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return tex(c); })(), blending: THREE.AdditiveBlending, transparent: true, opacity: 0, depthWrite: false }));
+  {
+    const metal = new THREE.MeshStandardMaterial({ color: 0x1e2823, roughness: 0.6, metalness: 0.5 });
+    const lamp = new THREE.Group();
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.055, 2.9, 10), metal); pole.position.y = 1.45; pole.castShadow = true;
+    const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, 0.3, 10), metal); foot.position.y = 0.15;
+    const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.09, 0.34, 6), lampGlass); glass.position.y = 3.07;
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.18, 6), metal); cap.position.y = 3.33;
+    lamp.add(pole, foot, glass, cap);
+    const lx = mobile ? -VW * 0.38 : -VW * 0.4, lz = mobile ? -6.5 : -5.5;
+    lamp.position.set(lx, GROUND + hgt(lx, lz), lz); scene.add(lamp);
+    lampLight.position.set(lx, GROUND + 3.05, lz); lampGlow.position.copy(lampLight.position); lampGlow.scale.setScalar(1.6);
+    scene.add(lampLight, lampGlow);
+  }
+
+  // the far park, painted: trees with fine twigs, crowns of small leaves that thin with the season
+  function paintedTrees(nTrees, w, h, k) {
+    const W2 = mobile ? 1024 : 2048, H2 = W2 / 2, [cb, gb] = cv(W2, H2), [cc, gc] = cv(W2, H2), u = W2 / 2048;
+    gb.lineCap = 'round';
+    const branch = (x0, y0, a, L, wd, d) => {
+      const bend = (rnd() - 0.5) * 0.5, x1 = x0 + Math.cos(a) * L, y1 = y0 - Math.sin(a) * L;
+      gb.strokeStyle = `rgba(40,34,30,${0.75 + rnd() * 0.2})`; gb.lineWidth = Math.max(0.6, wd);
+      gb.beginPath(); gb.moveTo(x0, y0); gb.quadraticCurveTo((x0 + x1) / 2 + Math.cos(a + 1.57) * L * bend * 0.3, (y0 + y1) / 2 - Math.sin(a + 1.57) * L * bend * 0.3, x1, y1); gb.stroke();
+      if (d >= 4) for (let k2 = 0; k2 < 26; k2++) { gc.fillStyle = `rgba(255,255,255,${0.3 + rnd() * 0.5})`; gc.beginPath(); gc.arc(x1 + (rnd() - 0.5) * 34 * u, y1 + (rnd() - 0.5) * 30 * u, (1.2 + rnd() * 2.6) * u, 0, 7); gc.fill(); }
+      if (d < 6) { const kids = d < 2 ? 3 : 2; for (let j = 0; j < kids; j++) branch(x1, y1, a + (j - (kids - 1) / 2) * (0.45 + rnd() * 0.35), L * (0.7 + rnd() * 0.12), wd * 0.66, d + 1); }
+    };
+    for (let i = 0; i < nTrees; i++) {
+      const x = (i + 0.2 + rnd() * 0.6) / nTrees * W2, t = H2 * (0.42 + rnd() * 0.18), wd = (9 + rnd() * 7) * u * k;
+      gb.strokeStyle = 'rgba(38,32,28,.9)'; gb.lineWidth = wd; gb.beginPath(); gb.moveTo(x, H2); gb.quadraticCurveTo(x + (rnd() - 0.5) * 20 * u, (H2 + t) / 2, x + (rnd() - 0.5) * 16 * u, t); gb.stroke();
+      branch(x, t, Math.PI / 2 + (rnd() - 0.5) * 0.25, (55 + rnd() * 30) * u * k, wd * 0.7, 0);
+    }
+    const [cb2, gb2] = cv(W2, H2); gb2.filter = 'blur(1px)'; gb2.drawImage(cc, 0, 0); // a little softness: they are far away
+    const bare = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({ map: tex(cb), transparent: true, alphaTest: 0.04, depthWrite: false }));
+    const crowns = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({ map: tex(cb2), transparent: true, depthWrite: false, color: S.crown }));
     return { bare, crowns };
   }
-  const far = parkLayer(mobile ? 9 : 14, 22), mid = parkLayer(mobile ? 5 : 8, 13);
-  far.bare.position.set(0, GROUND + 11 - 0.5, -24); far.crowns.position.copy(far.bare.position).z += 0.01;
-  mid.bare.position.set(4, GROUND + 6.5 - 0.3, -13); mid.crowns.position.copy(mid.bare.position).z += 0.01;
-  scene.add(far.bare, far.crowns, mid.bare, mid.crowns);
+  const far = paintedTrees(mobile ? 8 : 16, 84, 26, 1), far2 = paintedTrees(mobile ? 10 : 20, 110, 30, 0.8);
+  far.bare.position.set(0, GROUND + 13 - 1.6, -24); far.crowns.position.copy(far.bare.position).z += 0.02;
+  far2.bare.position.set(6, GROUND + 15 - 1.2, -31); far2.crowns.position.copy(far2.bare.position).z += 0.02;
+  scene.add(far2.bare, far2.crowns, far.bare, far.crowns);
+
+  // veils of mist between the rows, drifting
+  const mistTex = (() => { const [c, g] = cv(512, 128); for (let i = 0; i < 70; i++) { const x = rnd() * 512, y = 40 + rnd() * 50, r = 20 + rnd() * 50, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,.16)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 512, 128); } const t = tex(c); t.wrapS = THREE.RepeatWrapping; return t; })();
+  const mists = [-7, -13, -20].map((z, i) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(70, 5 + i * 1.5), new THREE.MeshBasicMaterial({ map: mistTex, color: S.haze, transparent: true, depthWrite: false, opacity: 0.5 })); m.position.set(0, GROUND + 1.2 + i * 0.8, z); scene.add(m); return m; });
+  // clouds
+  const clouds = (() => { const [c, g] = cv(1024, 256); for (let i = 0; i < 90; i++) { const x = rnd() * 1024, y = 60 + rnd() * 120, r = 30 + rnd() * 70, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,.22)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 1024, 256); } return new THREE.Mesh(new THREE.PlaneGeometry(150, 30), new THREE.MeshBasicMaterial({ map: tex(c), transparent: true, depthWrite: false, fog: false, opacity: 0.7 })); })();
+  clouds.position.set(0, 16, -33); scene.add(clouds);
 
   // light through the branches: long soft shafts from the sun's side
   const shaftTex = (() => { const [c, g] = cv(64, 256); const gr = g.createLinearGradient(0, 0, 64, 0); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.5, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 256); const g2 = g.createLinearGradient(0, 0, 0, 256); g2.addColorStop(0, 'rgba(0,0,0,1)'); g2.addColorStop(0.25, 'rgba(0,0,0,0)'); g2.addColorStop(0.75, 'rgba(0,0,0,0)'); g2.addColorStop(1, 'rgba(0,0,0,1)'); g.globalCompositeOperation = 'destination-out'; g.fillStyle = g2; g.fillRect(0, 0, 64, 256); return tex(c); })();
@@ -157,37 +221,51 @@ function init() {
     m.position.set(-4 + i * 2.4 + rnd(), 2, -3 + rnd() * 2); m.rotation.z = -0.62; m.userData.ph = rnd() * 6; scene.add(m); return m;
   });
 
-  // ---------- the tree: a trunk, branches dividing four times, merged into one mesh ----------
+  // ---------- trees: a trunk, branches dividing again and again, merged into one mesh ----------
   const SC = mobile ? 0.62 : 1;
-  const RADIAL = mobile ? 6 : 9, MAXL = mobile ? 3 : 4;
-  const parts = [], tips = [], spots = [];
-  function grow(p, dir, len, rad, lvl) {
+  function grow(T, p, dir, len, rad, lvl) {
     const pts = [p.clone()], d = dir.clone(), n = 4;
     for (let k = 1; k <= n; k++) { d.add(new V3((rnd() - 0.5) * 0.3, (rnd() - 0.5) * 0.25 - (lvl >= 2 ? 0.06 : 0), (rnd() - 0.5) * 0.3)).normalize(); pts.push(pts[k - 1].clone().addScaledVector(d, len / n)); }
-    const curve = new THREE.CatmullRomCurve3(pts), segs = lvl === 0 ? 18 : 8;
-    const g = new THREE.TubeGeometry(curve, segs, rad, RADIAL, false);
+    const curve = new THREE.CatmullRomCurve3(pts), segs = lvl === 0 ? T.seg0 : T.seg;
+    const g = new THREE.TubeGeometry(curve, segs, rad, T.radial, false);
     const pos = g.attributes.position, uv = g.attributes.uv, c = new V3();
-    for (let i = 0; i <= segs; i++) { curve.getPointAt(i / segs, c); const s = 1 - 0.42 * (i / segs); for (let j = 0; j <= RADIAL; j++) { const k = i * (RADIAL + 1) + j; pos.setXYZ(k, c.x + (pos.getX(k) - c.x) * s, c.y + (pos.getY(k) - c.y) * s, c.z + (pos.getZ(k) - c.z) * s); uv.setX(k, uv.getX(k) * len * 1.2); } }
-    g.computeVertexNormals(); parts.push(g);
-    const end = pts[n];
-    if (lvl >= MAXL - 2 && lvl > 0) for (let k = 0; k < (lvl === MAXL ? 10 : 5); k++) spots.push(curve.getPointAt(0.3 + rnd() * 0.7).clone());
-    if (lvl === MAXL) { tips.push(end.clone()); return; }
-    const kids = lvl === 0 ? 4 : lvl === MAXL - 1 ? 2 : 3;
+    for (let i = 0; i <= segs; i++) { curve.getPointAt(i / segs, c); const s = 1 - 0.42 * (i / segs); for (let j = 0; j <= T.radial; j++) { const k = i * (T.radial + 1) + j; pos.setXYZ(k, c.x + (pos.getX(k) - c.x) * s, c.y + (pos.getY(k) - c.y) * s, c.z + (pos.getZ(k) - c.z) * s); uv.setX(k, uv.getX(k) * len * 1.2); } }
+    g.computeVertexNormals(); T.parts.push(g);
+    if (lvl >= T.maxL - 2 && lvl > 0) for (let k = 0; k < (lvl === T.maxL ? 10 : 5); k++) T.spots.push(curve.getPointAt(0.3 + rnd() * 0.7).clone());
+    if (lvl === T.maxL) { T.tips.push(pts[n].clone()); return; }
+    const kids = lvl === 0 ? T.angles.length : lvl === T.maxL - 1 ? 2 : 3;
     for (let k = 0; k < kids; k++) {
       let nd;
-      if (lvl === 0) { const a = THREE.MathUtils.degToRad([10, 38, 78, 128][k] + (rnd() - 0.5) * 12); nd = new V3(Math.cos(a), Math.sin(a) * 0.9 + 0.2, (rnd() - 0.5) * 0.6).normalize(); }
+      if (lvl === 0) { const a = THREE.MathUtils.degToRad(T.angles[k] + (rnd() - 0.5) * 12); nd = new V3(Math.cos(a), Math.sin(a) * 0.9 + 0.2, (rnd() - 0.5) * 0.6).normalize(); }
       else { nd = d.clone().applyAxisAngle(new V3(0, 0, 1), (k - (kids - 1) / 2) * (0.6 + rnd() * 0.3)).applyAxisAngle(new V3(0, 1, 0), (rnd() - 0.5) * 1.2); nd.y += 0.15; nd.normalize(); }
       const at = lvl === 0 ? curve.getPointAt(0.82 + rnd() * 0.18) : curve.getPointAt(0.45 + rnd() * 0.5);
-      grow(at, nd, len * (lvl === 0 ? 0.8 : 0.64), rad * (lvl === 0 ? 0.55 : 0.6), lvl + 1);
+      grow(T, at, nd, len * (lvl === 0 ? 0.8 : 0.64), rad * (lvl === 0 ? 0.55 : 0.6), lvl + 1);
     }
   }
+  const barkMat = new THREE.MeshStandardMaterial({ map: bark, bumpMap: bark, bumpScale: 2.2, roughness: 0.95, color: 0xffffff });
   const trunkX = -VW * (mobile ? 0.12 : 0.24);
-  grow(new V3(trunkX, GROUND - 0.3, -1.4), new V3(0.08, 1, 0), 3.4 * SC + 0.4, 0.34 * SC + 0.06, 0);
+  const main = { parts: [], tips: [], spots: [], maxL: mobile ? 3 : 4, radial: mobile ? 6 : 9, seg0: 18, seg: 8, angles: [10, 38, 78, 128] };
+  grow(main, new V3(trunkX, GROUND - 0.3, -1.4), new V3(0.08, 1, 0), 3.4 * SC + 0.4, 0.34 * SC + 0.06, 0);
   // roots flare into the ground
-  for (let k = 0; k < 4; k++) { const a = k * 1.57 + rnd(); const g = new THREE.ConeGeometry(0.22 * SC, 0.7, 6); g.rotateZ(Math.PI / 2 - 0.4); g.rotateY(a); g.translate(trunkX + Math.cos(a) * 0.25, GROUND + 0.05, -1.4 + Math.sin(a) * 0.25); parts.push(g); }
-  const treeGeo = merge(parts.map(g => (g.index ? g.toNonIndexed() : g)));
-  const tree = new THREE.Mesh(treeGeo, new THREE.MeshStandardMaterial({ map: bark, bumpMap: bark, bumpScale: 2.2, roughness: 0.95, color: 0xffffff }));
+  for (let k = 0; k < 4; k++) { const a = k * 1.57 + rnd(); const g = new THREE.ConeGeometry(0.22 * SC, 0.7, 6); g.rotateZ(Math.PI / 2 - 0.4); g.rotateY(a); g.translate(trunkX + Math.cos(a) * 0.25, GROUND + 0.05, -1.4 + Math.sin(a) * 0.25); main.parts.push(g); }
+  const { tips, spots } = main;
+  const tree = new THREE.Mesh(merge(main.parts.map(g => (g.index ? g.toNonIndexed() : g))), barkMat);
   tree.castShadow = true; tree.receiveShadow = true; scene.add(tree);
+
+  // the park around it: more chestnuts and limes at different depths, simpler, each with its own crown
+  const park = { parts: [], tips: [], spots: [], maxL: 3, radial: 5, seg0: 8, seg: 5, angles: [30, 70, 110, 150] };
+  const parkSpots = [];
+  const NB = mobile ? 4 : 9;
+  for (let i = 0; i < NB; i++) {
+    const z = -6 - rnd() * 11, spanX = VW * 0.75 + (-z) * 0.55;
+    let x = (i / (NB - 1) - 0.5) * 2 * spanX + (rnd() - 0.5) * 1.5;
+    if (Math.abs(x - trunkX) < 1.2 && z > -9) x += 2.4;
+    const sc = 0.85 + rnd() * 0.5, before = park.spots.length;
+    grow(park, new V3(x, GROUND + hgt(x, z) - 0.3, z), new V3((rnd() - 0.5) * 0.2, 1, 0), (3.6 + rnd() * 1.6) * sc, (0.28 + rnd() * 0.1) * sc, 0);
+    parkSpots.push(...park.spots.slice(before));
+  }
+  const parkTrees = new THREE.Mesh(merge(park.parts.map(g => (g.index ? g.toNonIndexed() : g))), barkMat);
+  parkTrees.receiveShadow = true; scene.add(parkTrees);
 
   // ---------- falling: a pendulum glide down, rolling into each swing, some leaves tumbling end over end ----------
   // f(tau) for one faller: returns position into p, quaternion into q. Pure function of the scene time, so it scrolls back.
@@ -244,6 +322,21 @@ function init() {
   const air = [...Array(NA)].map(() => ({ x: 0, y: 0, z: 0, s: LS * (0.7 + rnd() * 0.5), ph: rnd() * 6.28, sp: 0.5 + rnd() * 0.5, spin: rnd() * 6.28, ripe: rnd() }));
   const resetAir = (a, top) => { a.x = (rnd() - 0.5) * VW * 1.1; a.y = top ? VH * 0.55 + rnd() * 2 : (rnd() - 0.5) * VH; a.z = -4 + rnd() * 6; };
   air.forEach(a => resetAir(a, false));
+
+  // the park trees' crowns: the same leaves, larger (they are further), turning and dropping with the season
+  const NP = mobile ? 360 : 1400;
+  const parkLeafGeo = leafGeo.clone();
+  const pShapes = new Float32Array(NP); for (let i = 0; i < NP; i++) pShapes[i] = rnd() < 0.5 ? 0 : rnd() < 0.5 ? 1 : 2;
+  parkLeafGeo.setAttribute('aShape', new THREE.InstancedBufferAttribute(pShapes, 1));
+  const parkLeaves = new THREE.InstancedMesh(parkLeafGeo, leafMat, NP); parkLeaves.frustumCulled = false; scene.add(parkLeaves);
+  const parkData = [];
+  for (let i = 0; i < NP && parkSpots.length; i++) {
+    const at = parkSpots[Math.floor(rnd() * parkSpots.length)].clone().add(new V3((rnd() - 0.5) * 0.5, (rnd() - 0.5) * 0.4, (rnd() - 0.5) * 0.5));
+    const lx = at.x + (rnd() - 0.5) * 3, lz = at.z + (rnd() - 0.5) * 3;
+    const landAt = new V3(lx, GROUND + hgt(lx, lz) + 0.02, lz);
+    const qLand = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2 + (rnd() - 0.5) * 0.3, 0, rnd() * 6.28));
+    parkData.push({ f: faller(at, landAt, (Math.pow(rnd(), 0.8) * 0.86 + 0.02) * SCENE, 0.7 + rnd() * 0.5, { rx: (rnd() - 0.5) * 1.2, ry: rnd() * 6.28, rz: rnd() * 6.28, tumble: rnd() < 0.3 ? 3 + rnd() * 3 : 0, qLand }), s: LS * (1.1 + rnd() * 0.7), ripe: rnd() * 0.6, home: at, rest: new THREE.Euler((rnd() - 0.5) * 1.4, rnd() * 6.28, rnd() * 6.28) });
+  }
 
   // ---------- the photos: hung from the tips of the branches by a stalk ----------
   const loader = new THREE.TextureLoader();
@@ -323,8 +416,11 @@ function init() {
     scene.fog.color.copy(S.haze); hemi.color.copy(S.top); ground.material.color.copy(S.ground);
     sun.color.copy(S.sun); sun.intensity = S.sunI; backlight.value = S.back;
     sky.material.uniforms.uGlow.value = 0.4 + S.back * 1.2;
-    far.crowns.material.color.copy(S.crown); mid.crowns.material.color.copy(S.crown);
-    far.crowns.material.opacity = mid.crowns.material.opacity = 1 - smooth(0.55, 0.95, p);
+    for (const L of [far, far2]) { L.crowns.material.color.copy(S.crown); L.crowns.material.opacity = 1 - smooth(0.55, 0.95, p); }
+    const on = smooth(0.55, 0.8, p);                                       // the lamp comes on as the light goes cold
+    lampLight.intensity = on * 5; lampGlass.emissiveIntensity = 0.1 + on * 2.6; lampGlow.material.opacity = on * 0.7;
+    mists.forEach((m, i) => { m.material.color.copy(S.haze); m.material.opacity = 0.32 + p * 0.4; m.material.map.offset.x = (time * 0.004 * (i + 1)) % 1; });
+    clouds.material.color.copy(S.sky).lerp(tmp.set(0xffffff), 0.45);
     shafts.forEach(s => { s.material.color.copy(S.sun); s.material.opacity = (0.05 + 0.05 * Math.sin(time * 0.4 + s.userData.ph)) * S.back * 2.2; });
 
     // photos: swaying on their stalks, then falling
@@ -351,6 +447,13 @@ function init() {
       m4.compose(pv, qv, sv.setScalar(l.s)); leavesMesh.setMatrixAt(k, m4);
       leavesMesh.setColorAt(k, leafColour(ripe, tmp));
     });
+    parkData.forEach((l, k) => {
+      if (sNow <= l.f.s0) { e2.copy(l.rest); e2.z += 0.2 * Math.sin(time * 1.7 + k) + 0.2 * wind; qv.setFromEuler(e2); pv.copy(l.home); }
+      else fall(l.f, sNow, pv, qv);
+      m4.compose(pv, qv, sv.setScalar(l.s)); parkLeaves.setMatrixAt(k, m4);
+      parkLeaves.setColorAt(k, leafColour(clamp(l.ripe + p * 1.2), tmp));
+    });
+    parkLeaves.instanceMatrix.needsUpdate = true; if (parkLeaves.instanceColor) parkLeaves.instanceColor.needsUpdate = true;
     // a few leaves always in the air, fewer once the tree is bare
     const keep = Math.round(NA * (1 - smooth(0.75, 1, p) * 0.8));
     air.forEach((a, k) => {

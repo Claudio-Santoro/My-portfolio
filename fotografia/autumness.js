@@ -203,17 +203,17 @@ function init() {
   const bend = new V3();
   function limb(tree, p, dir, len, rad, depth, low) {
     const n = depth === 0 ? 5 : 4, pts = [p.clone()], d = dir.clone();
-    for (let k = 1; k <= n; k++) { d.add(bend.set((rnd() - 0.5) * 0.32, (rnd() - 0.5) * 0.2 - 0.05 * depth, (rnd() - 0.5) * 0.32)).normalize(); pts.push(pts[k - 1].clone().addScaledVector(d, len / n)); }
+    for (let k = 1; k <= n; k++) { const w = depth === 0 ? 0.14 : 0.26; d.add(bend.set((rnd() - 0.5) * w, (rnd() - 0.5) * 0.12 - 0.03 * depth, (rnd() - 0.5) * w)).normalize(); pts.push(pts[k - 1].clone().addScaledVector(d, len / n)); }
     const curve = new THREE.CatmullRomCurve3(pts), segs = depth === 0 ? 6 : 4, radial = mobile ? 4 : 6;
     const g = new THREE.TubeGeometry(curve, segs, rad, radial, false);
     const pos = g.attributes.position, uv = g.attributes.uv, c = new V3();
     for (let i = 0; i <= segs; i++) { curve.getPointAt(i / segs, c); const s = 1 - 0.55 * (i / segs); for (let j = 0; j <= radial; j++) { const k = i * (radial + 1) + j; pos.setXYZ(k, c.x + (pos.getX(k) - c.x) * s, c.y + (pos.getY(k) - c.y) * s, c.z + (pos.getZ(k) - c.z) * s); uv.setX(k, uv.getX(k) * len * 0.5); } }
     g.computeVertexNormals(); tubes.push(g);
-    if (depth >= 1) for (let k = 0; k < (depth === 2 ? 4 : 2); k++) spots.push({ p: curve.getPointAt(0.3 + rnd() * 0.7).clone(), tree });
+    if (depth >= 1) for (let k = 0; k < (depth === 2 ? 7 : 4); k++) spots.push({ p: curve.getPointAt(0.25 + rnd() * 0.75).clone(), tree });
     if (depth === 2) { if (low) hangs.push({ p: pts[n].clone(), tree }); return; }
     const kids = depth === 0 ? 3 : 2 + (rnd() < 0.5 ? 1 : 0);
     for (let k = 0; k < kids; k++) {
-      const nd = d.clone().applyAxisAngle(new V3(0, 1, 0), (k - (kids - 1) / 2) * (0.7 + rnd() * 0.4)); nd.y += low ? -0.05 : 0.18; nd.normalize();
+      const nd = d.clone().applyAxisAngle(new V3(0, 1, 0), (k - (kids - 1) / 2) * (0.55 + rnd() * 0.3)); nd.y += 0.22; nd.normalize(); // twigs keep rising, as on a real crown
       limb(tree, curve.getPointAt(0.45 + rnd() * 0.5), nd, len * (0.58 + rnd() * 0.1), rad * 0.58, depth + 1, low);
     }
   }
@@ -230,8 +230,8 @@ function init() {
     // the crown: main limbs from a third of the height up, reaching up and out
     const NPRI = mobile ? 5 : 7;
     for (let k = 0; k < NPRI; k++) {
-      const h = 0.38 + (k / NPRI) * 0.52 + rnd() * 0.05, at = curve.getPointAt(h), a = rnd() * 6.283, el = 0.45 + rnd() * 0.6;
-      limb(tree, at, new V3(Math.cos(a) * Math.cos(el), Math.sin(el), Math.sin(a) * Math.cos(el)), (6.5 - h * 4) * (0.8 + rnd() * 0.4), R * (0.32 - h * 0.12), 0, false);
+      const h = 0.38 + (k / NPRI) * 0.52 + rnd() * 0.05, at = curve.getPointAt(h), a = (k / NPRI) * 6.283 + rnd() * 0.8, el = 0.75 + rnd() * 0.45;   // oblique, 43-69 degrees
+      limb(tree, at, new V3(Math.cos(a) * Math.cos(el), Math.sin(el), Math.sin(a) * Math.cos(el)), (5 - h * 3) * (0.8 + rnd() * 0.35), R * (0.32 - h * 0.12), 0, false);
     }
     // the top of the tree: more limbs up there, and foliage all the way to the crown's tip
     for (let k = 0; k < (mobile ? 3 : 4); k++) {
@@ -244,8 +244,8 @@ function init() {
     }
     // low limbs sweeping out over the path, where the photos hang
     for (let k = 0; k < lowLimbs; k++) {
-      const h = (3.2 + rnd() * 3.2) / H, at = curve.getPointAt(h), a = towardPath + (rnd() - 0.5) * 1.2 + (k ? (rnd() - 0.5) * 2.4 : 0);
-      limb(tree, at, new V3(Math.cos(a), 0.12 + rnd() * 0.25, Math.sin(a)), 4.2 + rnd() * 2.6, R * 0.22, 0, true);
+      const h = (4 + rnd() * 3) / H, at = curve.getPointAt(h), a = towardPath + (rnd() - 0.5) * 1.0 + (k ? (rnd() - 0.5) * 2.4 : 0), el = 0.65 + rnd() * 0.3;
+      limb(tree, at, new V3(Math.cos(a) * Math.cos(el), Math.sin(el), Math.sin(a) * Math.cos(el)), 2.6 + rnd() * 1.4, R * 0.2, 0, true);
     }
     return tree;
   }
@@ -314,12 +314,12 @@ function init() {
 
   const clumpMat = new THREE.MeshLambertMaterial({ map: clumpTex, alphaTest: 0.5, side: THREE.DoubleSide });
   clumpMat.onBeforeCompile = (sh) => { sh.uniforms.uBack = backlight; sh.fragmentShader = 'uniform float uBack;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * uBack * 0.8;'); };
-  const NCL = Math.min(spots.length * 3, mobile ? 3000 : 9500);
+  const NCL = Math.min(spots.length * 3, mobile ? 3600 : 11000);
   const clumps = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), clumpMat, NCL); clumps.frustumCulled = false; scene.add(clumps);
   const clumpData = [];
   for (let i = 0; i < NCL; i++) {
     const sp = spots[Math.floor(rnd() * spots.length)];
-    clumpData.push({ at: sp.p.clone().add(new V3((rnd() - 0.5) * 1.6, (rnd() - 0.4) * 1.1, (rnd() - 0.5) * 1.6)), size: 0.9 + rnd() * 0.9, drop: Math.pow(rnd(), 0.7) * 0.78 + 0.1, ripe: rnd() * 0.45, e: new THREE.Euler(rnd() * 6.3, rnd() * 6.3, rnd() * 6.3), ph: rnd() * 6.3 });
+    clumpData.push({ at: sp.p.clone().add(new V3((rnd() - 0.5) * 0.9, (rnd() - 0.3) * 0.8, (rnd() - 0.5) * 0.9)), size: 1.25 + rnd() * 1.0, drop: Math.pow(rnd(), 0.7) * 0.78 + 0.1, ripe: rnd() * 0.45, e: new THREE.Euler(rnd() * 6.3, rnd() * 6.3, rnd() * 6.3), ph: rnd() * 6.3 });
   }
 
   const leafGeo = new THREE.PlaneGeometry(1, 1, 2, 4);
@@ -372,9 +372,9 @@ function init() {
   const PH = mobile ? 1.0 : 1.15;
   camera.updateMatrixWorld();
   const proj = (p) => p.clone().project(camera);
-  const inView = (h) => { const a = proj(h.p), dist = h.p.distanceTo(EYE); return a.z < 1 && Math.abs(a.x) < 0.8 && a.y > -0.1 && a.y < 0.72 && dist > 10 && dist < 32 && h.p.y > 2.6 && h.p.y < 9.5; }; // not too close: no photo fills the screen
+  const inView = (h) => { const a = proj(h.p), dist = h.p.distanceTo(EYE); return a.z < 1 && Math.abs(a.x) < 0.8 && a.y > -0.1 && a.y < 0.72 && dist > 10 && dist < 32 && h.p.y > 3 && h.p.y < 11.5; }; // not too close: no photo fills the screen
   let pool = hangs.filter(inView);
-  if (pool.length < N) pool = hangs.filter(h => h.p.y < 10 && proj(h.p).z < 1 && h.p.distanceTo(EYE) > 9);
+  if (pool.length < N) pool = hangs.filter(h => h.p.y < 12 && proj(h.p).z < 1 && h.p.distanceTo(EYE) > 9);
   // spread on screen and over different trees: farthest point first, a tree used once before any is used twice
   const chosen = [], used = new Map();
   while (chosen.length < N && chosen.length < pool.length) {
